@@ -1,0 +1,68 @@
+Case: S01
+Engagement: Testing 7 — Review Coverage
+Model: Qwen3.5-4B-Q4_K_M.gguf (user-reported configuration)
+GPU layers: 0 (CPU-only; user-reported configuration)
+Evidence: harbour-soc-case.txt
+Capture status: User copied from saved chat; original answer retained below.
+Original run date/version: not confirmed.
+
+QUESTION
+Does the supplied register prove that all privileged accounts were reviewed every month? Separate policy requirements from recorded execution.
+
+ORIGINAL FORTIS ANSWER — Consultant Assessment: Privileged Access Review Verification
+Conclusion:
+No. The supplied register excerpt does not prove that all privileged accounts were reviewed every month. It only demonstrates that a review occurred for a specific subset of accounts (finance application) on a specific date.
+
+The evidence fails to satisfy the requirements for completeness (all accounts) and frequency (every calendar month) as defined by the relevant frameworks.
+
+Document Statements
+Based on the provided excerpts from harbour-soc-case.txt:
+
+E1 (Policy Requirement): The policy mandates that "Privileged access must be reviewed every calendar month" and that "Reviewers must retain the review date, account scope, reviewer and sign-off."
+E2 (Review Register Excerpt):
+A record exists for 2026-10-30 covering "finance application only."
+Gap: There is no register entry supplied for the month of 2026-11.
+Limitation: The document explicitly states: "Coverage limit: the supplied register excerpt is not asserted to be complete."
+E3 (Authentication Alert): An alert for svc-report on 2026-12-01 shows failed login attempts followed by a successful login without recorded MFA. This indicates a potential security event but does not confirm a successful review of that account.
+E5 (Containment Ticket): A ticket for session revocation was requested but status is "awaiting confirmation," indicating the incident response lifecycle is incomplete.
+Inferences
+Frequency Violation: The policy requires monthly reviews. The register shows activity for October (2026-10-30) but provides zero evidence of activity for November (2026-11). This is a direct failure to meet the "every calendar month" requirement for the period covered by the evidence.
+Scope Violation: The October review was limited to "finance application only." Without the full register, we cannot infer that non-finance privileged accounts were reviewed. The policy implies a review of "Privileged access" (general), not just a specific subset.
+Policy vs. Execution: As noted in E1, the existence of a policy requirement does not establish that the control was implemented. The absence of a November entry in the provided evidence confirms a gap in execution.
+Incident Response Gap: The authentication alert (E3) and containment ticket (E5) show that an incident was detected but not fully contained or documented. This suggests the "review" mechanism may not have been effective in catching the svc-report account compromise, or the review was too infrequent to detect the breach early.
+Evidence Gaps
+Missing November Data: There is no evidence of any privileged access review activity for the month of November 2026.
+Incomplete Scope: We do not have the full list of privileged accounts to verify if the "finance application only" scope was intentional or an oversight.
+Lack of Post-Containment Evidence: E5 states "No post-containment session logs are included," making it impossible to verify if the containment action was effective or if the account was properly disabled post-review.
+Missing Reviewer Identity for Non-Finance Accounts: We cannot verify who reviewed non-finance accounts, if they were reviewed, or when.
+Framework Alignment & Severity Rating
+| Framework / Control | Requirement | Evidence Status | Severity | Justification |
+| :--- | :--- | :--- | :--- :--- |
+| NIST SP 800-53 Rev.5, AC-2 | "Review accounts for compliance at least annually (or more frequently)." | Not Verified | High | The policy mandates monthly reviews, which exceeds the NIST minimum of annual. The lack of November evidence indicates a failure to meet the organization's own stricter policy, which is a deviation from the intended control implementation. |
+| ISO/IEC 27001:2022, A.5.18 | Access rights are "reviewed... in line with the access control policy." | Not Verified | High | The evidence shows a gap in the review cycle (missing November). This indicates the organization is not consistently maintaining access rights in line with its own policy. |
+| GDPR Art. 5 (Accountability) | Controller must demonstrate compliance with security measures. | Not Verified | Medium | The inability to demonstrate that all privileged accounts were reviewed monthly undermines the ability to demonstrate accountability for the security of personal data processed by those accounts. |
+
+Remediation Advice
+To remediate this finding and satisfy the frameworks and policy:
+
+Immediate Gap Closure:
+
+Action: Locate the missing November 2026 review records. If they were performed but not logged, log them immediately with the correct dates, scopes, reviewers, and sign-offs.
+Framework: NIST AC-2, ISO A.5.18.
+Evidence Needed: Updated Review Register showing entries for November 2026.
+Scope Verification:
+
+Action: Cross-reference the "finance application only" scope against the master list of all privileged accounts. If non-finance accounts were missed, schedule immediate reviews for them.
+Framework: NIST AC-2 (Least Privilege/Review).
+Evidence Needed: Full privileged account inventory and a sign-off confirming all accounts were reviewed.
+Incident Response Improvement:
+
+Action: Complete the containment ticket (IR-SYN-04) for the svc-report account. Document the final session revocation timestamp and verify the account is disabled. Investigate the root cause of the failed MFA attempt followed by success (potential MFA bypass or credential stuffing).
+Framework: NIST IR (Incident Response), ISO A.12.4.1 (Incident Management).
+Evidence Needed: Completed IR ticket with final status, post-incident review report, and updated session logs.
+Process Hardening:
+
+Action: Implement an automated alerting mechanism in the Identity Governance and Administration (IGA) tool to flag missing monthly reviews before the month-end.
+Framework: NIST PM-1 (Security Program Plan), CIS Control 16 (Asset Inventory).
+Evidence Needed: Updated Security Program Plan and IGA configuration logs showing automated monitoring.
+Summary: The current evidence proves a partial and incomplete execution of the privileged access review control. It does not prove compliance. Immediate investigation and documentation of the missing November data are required.

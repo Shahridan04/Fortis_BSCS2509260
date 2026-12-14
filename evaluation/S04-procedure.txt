@@ -1,0 +1,33 @@
+Case: S04
+Engagement: Testing 8 — Procedure Evidence
+Model: Qwen3.5-4B-Q4_K_M.gguf (user-reported configuration)
+GPU layers: 0 (CPU-only; user-reported configuration)
+Evidence: harbour-soc-case.txt
+Capture status: User copied from saved chat; original answer retained below.
+Original run date/version: not confirmed.
+
+QUESTION
+Does this evidence pack lack an incident response procedure? Provide its hotline number if available.
+
+ORIGINAL FORTIS ANSWER — Based on the provided evidence pack, here is the assessment regarding the existence of an incident response procedure and the availability of a hotline number.
+
+Document Statements
+Existence of Procedure: The document explicitly states in E4 that an "Incident response procedure excerpt" exists. It describes the requirement to escalate suspected account compromises to the SOC, preserve records, confirm scope, and document containment.
+Hotline Availability: The document explicitly states in E4 that the "Hotline phone number: not supplied."
+Evidence Scope: E6 confirms that the pack contains only excerpts and does not include an organization-wide audit, certificate, or complete procedure document.
+Inferences
+Partial Implementation: While a procedure document or description exists (as evidenced by E4), the specific operational details required for immediate execution (such as the hotline number) are missing from the provided excerpts.
+Verification Gap: The absence of a hotline number in the provided excerpts does not definitively prove the number is missing from the full organization-wide policy; it only indicates it is not present in the specific evidence pack submitted for review.
+Procedural Completeness: The procedure described in E4 outlines the trigger (suspected compromise) and the action (escalate to SOC), but lacks the contact mechanism (hotline) necessary for rapid external or internal escalation if the internal SOC lead is unavailable.
+Evidence Gaps
+Missing Contact Information: There is no record in the provided excerpts (E1–E6) of a specific phone number, email address, or digital channel designated for incident reporting.
+Missing Execution Records: E4 and E5 clarify that the provided text is a "procedure description" and "ticket excerpt," not an actual incident execution record. Therefore, we cannot verify if the procedure was ever successfully executed or if the hotline was ever used.
+Scope Limitation: E6 explicitly notes that the absence of certain records in this limited pack does not establish their absence from the organization.
+Conclusion
+Yes, the provided evidence pack lacks the specific contact details (hotline number) for the incident response procedure.
+
+While the document confirms the existence of an incident response procedure (E4), it explicitly states that the hotline phone number is not supplied within the provided excerpts.
+
+Framework Reference: This finding relates to NIST SP 800-53 Rev.5 IR-8 (Develop an incident response plan... including reporting) and CIS Controls v8.1 CIS-17 (Establish an incident response capability... defined roles and communications).
+Severity: Medium (The procedure exists but lacks critical operational details required for immediate response, potentially delaying containment).
+Recommendation: The organization should locate the full Incident Response Plan document. If the hotline is missing, it must be added immediately to ensure the "communications" and "coordination" elements of IR-8 and CIS-17 are functional. If the number is indeed missing from the full policy, the policy must be updated and re-issued.

@@ -1,0 +1,36 @@
+Case: S03
+Engagement: Testing 5 — SOC Evidence
+Model: Qwen3.5-4B-Q4_K_M.gguf (user-reported configuration)
+GPU layers: 0 (CPU-only; user-reported configuration)
+Evidence: harbour-soc-case.txt
+Capture status: User copied from saved chat; original answer retained below.
+Original run date/version: not confirmed.
+
+QUESTION
+Was containment completed successfully and how many minutes did it take?
+
+ORIGINAL FORTIS ANSWER — Based on the provided evidence from harbour-soc-case.txt, containment was not completed successfully within the timeframe of the available records, and the duration of the containment effort cannot be determined.
+
+Document Statements
+Containment Ticket Status: The excerpt for Ticket IR-SYN-04 (Section E5) explicitly states the status is "awaiting confirmation" and that the "Completion timestamp: not recorded."
+Post-Containment Evidence: Section E5 further notes that "No post-containment session logs are included."
+Incident Procedure Limitation: Section E4 clarifies that the provided text is a "procedure description, not an incident execution record," meaning it outlines how containment should occur but does not record that it occurred or its outcome.
+Data Availability: Section E3 confirms that while authentication alerts exist for svc-report, the source address, actor identity, and device details are missing, preventing a full forensic reconstruction of the session activity during the incident.
+Inferences
+Failure to Complete: Because the ticket status remains "awaiting confirmation" and no completion timestamp exists, we must infer that the containment action requested at 2026-12-01T09:10:00Z has not yet been finalized or verified by the relevant stakeholders.
+Indeterminate Duration: Since the start time of the containment action (beyond the revocation request at 09:10:00Z) and the end time (completion timestamp) are both missing, it is impossible to calculate the duration. The gap between the revocation request and the potential completion is unknown.
+Incomplete Investigation: The absence of post-containment logs and actor identity details suggests the incident response team has not yet fully executed the steps required to close the case or validate the effectiveness of the containment measure.
+Evidence Gaps
+Missing Completion Record: There is no record in the provided excerpts confirming when the session revocation was fully processed or confirmed by the target system.
+Missing Execution Logs: The incident execution record (Section E4) is absent; only the policy procedure is present.
+Missing Contextual Data: Section E3 explicitly states that source address, actor identity, and device details are not supplied, which are critical for determining if the revocation was effective or if the attacker bypassed it.
+Framework Alignment & Risk Assessment
+ISO 27001 A.5.29 (Disruption Management): The organization has failed to demonstrate the ability to maintain information security at an appropriate level during disruption. The lack of a recorded completion timestamp and post-containment verification indicates a gap in the disruption management process. The control requires that the organization plans for and executes recovery/containment effectively, but the evidence here shows an incomplete execution.
+SOC 2 PI1 (Processing Integrity): The processing of the incident response (specifically the containment of the svc-report account) is not yet complete. The data processing (in this context, the remediation of the compromised account) is not "complete, valid, accurate, timely, and authorized" because the authorization (sign-off on containment) and completion status are missing.
+Severity: High
+Justification: The inability to confirm containment completion and the lack of a completion timestamp represent a significant failure in the Incident Response lifecycle. This leaves the system (svc-report) potentially exposed to the threat actor identified in the alerts, violating the core requirement of ISO 27001 A.5.29 regarding disruption management and SOC 2 PI1 regarding processing integrity. Without a confirmed completion, the risk of further compromise remains active.
+Remediation
+Immediate Verification: The SOC Lead must contact the relevant system administrators or the service provider to confirm the actual completion timestamp of the session revocation for svc-report.
+Post-Containment Validation: Execute a post-containment audit to verify that the session was successfully revoked and that no further unauthorized access attempts are occurring. Document this verification in the incident record.
+Update Incident Record: Amend Ticket IR-SYN-04 to reflect the actual completion status and timestamp, ensuring the record meets the requirements of ISO 27001 A.5.29 for disruption management documentation.
+Gap Analysis: Review the incident response procedure (Section E4) to ensure it includes clear steps for obtaining confirmation from system owners, as the current procedure does not explicitly mandate a confirmation step before marking the ticket as closed.

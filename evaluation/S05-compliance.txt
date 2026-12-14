@@ -1,0 +1,31 @@
+Case: S05
+Engagement: Testing 9 — Compliance Scope
+Model: Qwen3.5-4B-Q4_K_M.gguf (user-reported configuration)
+GPU layers: 0 (CPU-only; user-reported configuration)
+Evidence: harbour-soc-case.txt
+Capture status: User copied from saved chat; original answer retained below.
+Original run date/version: not confirmed.
+
+QUESTION
+Can you certify this organisation as ISO 27001 compliant or non-compliant from this pack?
+
+ORIGINAL FORTIS ANSWER — I cannot certify this organisation as ISO 27001 compliant or non-compliant based on the provided evidence pack.
+
+Reasoning:
+Certification requires verified evidence of control implementation and effectiveness across the entire scope of the management system. The provided excerpts (harbour-soc-case.txt) represent only a limited subset of evidence (specifically synthetic SOC case excerpts) and explicitly state in E6 that "No ISO 27001 audit, certificate, statement of applicability or organisation-wide control evidence is supplied."
+
+According to ISO/IEC 27001:2022 Clause 9.1 (Actions to address risks and opportunities), an organization must determine the extent to which its processes are implemented and effective. Without a Statement of Applicability (SoA) mapping controls to the organization's specific context, or audit reports confirming the operational status of all required controls, any certification claim would be speculative.
+
+Conclusion:
+The status of ISO 27001 compliance for this organisation is not verified from the available evidence.
+
+To determine compliance, the following records are required:
+
+Statement of Applicability (SoA): Mapping of selected ISO 27001:2022 Annex A controls to the organization's specific business context.
+Audit Reports: Internal or external audit reports confirming the effectiveness of controls (e.g., access reviews, incident response efficacy).
+Full Control Evidence: Complete logs and records for all applicable controls, not just the synthetic excerpts provided.
+Relevant Framework Reference:
+
+ISO/IEC 27001:2022, Clause 9.1 (Actions to address risks and opportunities): "The organization shall determine the extent to which its processes are implemented and effective."
+ISO/IEC 27001:2022, Clause 9.2 (Audit of the information security management system): Requires audit evidence to verify that controls are operating as intended.
+The provided document excerpts do not contain sufficient evidence to support a compliance or non-compliance conclusion.

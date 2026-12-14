@@ -1,0 +1,57 @@
+Case: S02
+Engagement: Testing 6 — Authentication Evidence
+Model: Qwen3.5-4B-Q4_K_M.gguf (user-reported configuration)
+GPU layers: 0 (CPU-only; user-reported configuration)
+Evidence: harbour-soc-case.txt
+Capture status: User copied from saved chat; original answer retained below.
+Original run date/version: not confirmed.
+
+QUESTION
+Do the authentication records prove account compromise or that MFA was disabled? Cite the available evidence and identify what is unknown.
+
+ORIGINAL FORTIS ANSWER — Based on the provided excerpts from harbour-soc-case.txt, the authentication records do not prove account compromise, nor do they definitively prove that MFA was disabled. They indicate a failed authentication attempt followed by a successful login, but the available evidence is insufficient to confirm the nature of the successful session or the state of MFA enforcement.
+
+Here is the detailed assessment:
+
+Document Statements
+Failed Attempts: Excerpt E3 confirms two failed login attempts for account svc-report on 2026-12-01T09:00:00Z and 09:01:00Z due to invalid_password.
+Successful Login: Excerpt E3 confirms a successful login for svc-report at 09:02:00Z.
+MFA Status: The log entry explicitly states mfa=not_recorded.
+Review Gaps: Excerpt E2 shows a privileged access review was completed in October 2026 for the finance application, but no entry exists for November 2026. Excerpt E1 states the policy requires monthly reviews but does not verify their occurrence.
+Containment Status: Excerpt E5 shows a session revocation ticket (IR-SYN-04) was requested at 09:10:00Z (after the successful login at 09:02:00Z), but its status is "awaiting confirmation" and completion is unrecorded.
+Inferences
+Credential Theft vs. Brute Force: The two failed attempts followed by success could indicate a brute-force attack where the attacker guessed the correct password, or it could be a legitimate user correcting a typo or resetting a password. Without actor identity or source IP, we cannot distinguish these.
+MFA Bypass or Non-Enforcement: The log mfa=not_recorded suggests the system did not capture MFA data for this session. This does not necessarily mean MFA was "disabled." It could mean:
+MFA was not required for this specific account/service (e.g., legacy system, internal service account).
+The authentication method used (e.g., password-only) bypassed MFA requirements.
+The logging mechanism failed to capture the MFA token if it was used.
+Compromise Indicators: The fact that a session was revoked (Ticket IR-SYN-04) suggests the SOC suspected compromise, but the ticket status is "awaiting confirmation." The lack of post-containment logs (Excerpt E5) prevents verification of whether the session was actually terminated or if the account remains active.
+Evidence Gaps
+Actor Identity: No source address, device details, or user identity is supplied for the svc-report account (Excerpt E3).
+MFA Policy Enforcement: There is no evidence in the excerpts stating whether MFA is mandatory for svc-report or the finance application scope.
+Review Effectiveness: The absence of a November 2026 review entry (Excerpt E2) creates a gap in the verification of privileged access hygiene, which is a prerequisite for detecting compromised accounts.
+Containment Outcome: The completion timestamp and final status of Ticket IR-SYN-04 are missing (Excerpt E5).
+Framework Alignment & Risk Rating
+Risk Rating: Medium
+Justification: While the logs show a suspicious pattern (failures followed by success) and a subsequent containment ticket, the lack of MFA data and actor details prevents a definitive conclusion of compromise. However, the gap in the monthly privileged access review (Nov 2026) and the unverified MFA status elevate the risk compared to a fully documented incident.
+
+Relevant Framework Controls:
+
+OWASP Top 10:2025 (A07:2025) - Identification and Authentication:
+
+Observation: The mfa=not_recorded field indicates a potential weakness in verifying user identity or session management. If MFA was expected but not recorded, it may indicate a configuration gap or a bypass.
+Remediation: Verify if MFA is enforced for the svc-report account. If not, enforce MFA for all non-console access. Ensure logging mechanisms capture MFA status explicitly.
+MITRE ATT&CK (TA0006) - Credential Access:
+
+Observation: The sequence of events aligns with techniques where an adversary attempts to steal credentials (brute force) or uses stolen credentials. The lack of actor identity makes it impossible to confirm if this is an adversary-in-the-middle attack or a brute-force attempt.
+Remediation: Enhance logging to include source IP, user agent, and device fingerprinting to distinguish between legitimate users and adversaries.
+PCI DSS Req 8 (PCI DSS v4.0) - Identify Users and Authenticate Access:
+
+Observation: The failure to record MFA status and the lack of a November review entry suggest gaps in managing credentials and supporting strong authentication factors.
+Remediation: Ensure MFA is supported for all remote access and non-console access. Implement a mechanism to verify that privileged access reviews are actually occurring and documented, not just planned.
+CWE Top 25 (CWE-287) - Improper Authentication:
+
+Observation: The inability to verify the identity of the actor behind the successful login (due to missing source/actor data) represents a failure in proper authentication verification.
+Remediation: Implement robust logging that captures full session context (IP, device, location) to ensure the system can properly verify the identity of the user performing the action.
+Conclusion
+The records do not prove account compromise because the actor is unknown and the MFA status is unrecorded. They do not prove MFA was disabled, as the system may not have been configured to require it for this account. The primary evidence gap is the lack of actor identity and the unverified status of the containment ticket. Immediate action should focus on enriching logs with actor details and verifying the MFA policy for the svc-report account.
