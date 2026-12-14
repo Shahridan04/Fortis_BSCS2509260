@@ -41,3 +41,18 @@ Offline tests check prompt propagation and existing export contracts only.
 Real model output still requires the manual comparison above. Do not report
 quality gains, compliance verification, or fulfilled CW2 enhancement categories
 based on those offline tests alone.
+
+## Second increment: visible chat review notice
+
+The chat renderer adds an advisory above assistant replies containing compliance
+wording (including compliant/non-compliant variants). It runs for restored history
+and streaming text as well as new replies, without changing stored model output.
+Reopen Testing 4 after restarting the app to inspect the notice on the original
+reply; no additional model generation is needed for that UI check.
+
+This deliberately broad English wording check also flags negated, cautious and
+quoted statements. It cannot distinguish a supported verdict from an unsupported
+one, validate citations, or detect all paraphrases/languages. An absent warning
+does not certify an answer. The notice is chat-only; it is not inserted into DOCX,
+PDF or PPTX exports. A visible notice is not an accuracy improvement or automatic
+compliance verification.

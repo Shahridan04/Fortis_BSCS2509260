@@ -83,6 +83,7 @@ button:focus-visible, .eng-item:focus-visible, #input:focus-visible, select:focu
 .msg .who { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
 .msg.user .bubble { background: rgba(91,143,196,.06); border: none; border-left: 2px solid var(--accent2); color: #b8c2cc; }
 .msg.assistant .bubble { background: var(--bg2); border: 1px solid var(--border); }
+.evidence-review { margin-bottom: 12px; padding: 10px 12px; border: 1px solid #d6a44b; border-radius: 6px; background: rgba(214,164,75,.1); color: #f0cf8d; font-size: 13px; }
 .bubble { border-radius: 8px; padding: 12px 16px; line-height: 1.6; font-size: 15px; word-wrap: break-word; word-break: break-word; }
 .bubble pre { background: #0b0f14; border: 1px solid var(--border); border-radius: 6px; padding: 10px; overflow-x: auto; margin: 8px 0; font-size: 13px; font-family: var(--font-mono); }
 .mermaid-block { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin: 10px 0; overflow-x: auto; }
@@ -360,6 +361,11 @@ function escapeAttr(s) {
   return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+function needsEvidenceReview(text) {
+  // A broad wording cue, not a judgement about truth or evidence sufficiency.
+  return /\b(?:compliant|non[\s\-\u2010-\u2015]?compliant|compliance|non[\s\-\u2010-\u2015]?compliance)\b/i.test(text || '');
+}
+
 function renderMd(text) {
   let html = md.render(text || '');
   // post-process mermaid fences
@@ -421,6 +427,17 @@ function renderMd(text) {
   }
   for (const { node, frag } of nodesToReplace) {
     node.replaceWith(frag);
+  }
+  if (needsEvidenceReview(container.textContent)) {
+    const notice = document.createElement('aside');
+    notice.className = 'evidence-review';
+    notice.setAttribute('aria-label', 'Analyst review needed');
+    notice.textContent = 'Analyst review needed: compliance-related wording detected. '
+      + 'Check each conclusion against its source and implementation records. '
+      + 'Missing evidence alone does not establish non-compliance. '
+      + 'This wording check does not verify claims or citations; it can flag cautious or quoted statements too. '
+      + 'No warning does not mean an answer is verified.';
+    container.prepend(notice);
   }
   return container.innerHTML;
 }

@@ -34,6 +34,17 @@ def test_core_element_ids_present(index_html):
         assert f'id="{el_id}"' in index_html, f"missing required id #{el_id}"
 
 
+def test_evidence_review_notice_is_separate_and_advisory(index_html):
+    script = _script_body(index_html)
+    assert "function needsEvidenceReview(text)" in script
+    assert "needsEvidenceReview(container.textContent)" in script
+    assert "notice.textContent = 'Analyst review needed:" in script
+    assert "container.prepend(notice)" in script
+    assert "does not verify claims or citations" in script
+    assert "No warning does not mean an answer is verified" in script
+    assert "notice.innerHTML" not in script
+
+
 def test_report_progress_elements_present(index_html):
     for el_id in ("report-progress", "report-progress-stage", "report-progress-count",
                   "report-progress-bar", "report-progress-detail"):
