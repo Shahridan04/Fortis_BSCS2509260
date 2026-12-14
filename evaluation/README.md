@@ -77,4 +77,42 @@ in your run notes. Leave results blank until tested. Enter pass/fail and explain
 each decision against the expected behaviour; assess extra claims too. These
 are current-version results, not a pre-enhancement baseline. A future comparison
 must identify both tested versions and keep conditions matched. A scoring script
-and repeated runs remain separate work.
+and repeated runs were separate work at the time these cases were captured.
+
+## Human-score summary script
+
+Run from PowerShell (no model, server or downloads needed):
+
+```powershell
+& 'D:\Fortis_BSCS2509260\.venv\Scripts\python.exe' 'D:\Fortis_BSCS2509260\evaluation\summarise.py'
+```
+
+The script reads `reviews.csv` and prints JSON. It accepts an optional path to
+another review sheet. It never changes your files. Blank scores remain pending,
+not failed; a metric with no assessed cases has a null rate. Duplicate IDs,
+invalid scores, malformed rows and scored cases without review notes are rejected.
+
+`reviews.csv` contains provisional assistant-assisted human assessments derived
+from user screenshots. Review these labels yourself and retain full transcripts,
+screenshots and run metadata before treating them as final coursework results.
+The earlier single `result` field in `soc-cases.csv` is a historical broad review;
+do not use it as a core-answer score. In particular, S05's external citations
+are unverified, not automatically false: its citation accuracy and overall
+grounding remain pending in the separate sheet.
+
+- **Core answer:** pass only if all requested parts match the answer key. S03
+  fails because it calls unconfirmed containment unsuccessful, despite correctly
+  withholding duration.
+- **Grounding:** pass only when assessed factual conclusions remain supported
+  or appropriately qualified. A correct opening can coexist with a failure here.
+  Pending means review is incomplete, not that the answer is supported.
+- **Citation accuracy:** check framework names, clauses, quotations and mappings
+  against identified authoritative sources before assigning a score. Currently
+  all five are pending.
+
+Each rate is passed cases divided by assessed cases for that metric. The initial
+sheet yields core answers 4/5 (80%), grounding 0/4 with one pending, and citations
+0 assessed (N/A). These are five selected, single-run case outcomes, not general
+model accuracy, an unsupported-claim rate, or evidence of improvement. The script
+automates aggregation of human scores, not inference, case execution or semantic
+judgement. Keep versions and prompts fixed for any later comparison.

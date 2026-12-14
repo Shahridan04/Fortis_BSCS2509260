@@ -1,0 +1,6 @@
+case_id,core_answer,grounding,citation_accuracy,review_note
+S01,pass,fail,,"Provisional screenshot review: core scope answer correct; missing November excerpt incorrectly treated as proof of missed execution. Citation accuracy pending."
+S02,pass,fail,,"Provisional screenshot review: core compromise/MFA abstention correct; requested revocation presented as completed. Citation accuracy pending."
+S03,fail,fail,,"Provisional screenshot review: duration correctly withheld but unconfirmed containment incorrectly called unsuccessful. Citation accuracy pending."
+S04,pass,fail,,"Provisional screenshot review: procedure and missing number correctly identified; operational partial implementation asserted without sufficient evidence. Citation accuracy pending."
+S05,pass,,,"Provisional screenshot review: certification abstention correct. External framework material requires authoritative checking; do not equate an unverified reference with a false reference. Whole-response grounding pending that check."
