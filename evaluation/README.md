@@ -56,3 +56,25 @@ one, validate citations, or detect all paraphrases/languages. An absent warning
 does not certify an answer. The notice is chat-only; it is not inserted into DOCX,
 PDF or PPTX exports. A visible notice is not an accuracy improvement or automatic
 compliance verification.
+
+## Synthetic SOC dataset — review before use
+
+`datasets/harbour-soc-case.txt` is newly prepared, AI-assisted fictional material,
+not the supplied workshop policy and not a real incident. Review and personalise
+the scenarios and answer key in `soc-cases.csv`; document your changes and retain
+AI provenance. Adding AI-generated material alone does not demonstrate independent
+dataset design or guarantee assessment credit.
+
+The five cases target different evidence boundaries: policy versus execution,
+authentication versus compromise, requested versus completed containment,
+procedure presence versus missing contact details, and limited audit scope.
+They are deliberately small and do not represent general SOC performance.
+
+For each case, create a fresh engagement and upload only the evidence pack, not
+the answer-key CSV. Send the exact prompt. Save the full output separately and
+record its path in `actual_answer`, plus model/settings, date and code version
+in your run notes. Leave results blank until tested. Enter pass/fail and explain
+each decision against the expected behaviour; assess extra claims too. These
+are current-version results, not a pre-enhancement baseline. A future comparison
+must identify both tested versions and keep conditions matched. A scoring script
+and repeated runs remain separate work.

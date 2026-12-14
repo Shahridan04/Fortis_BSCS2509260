@@ -1,0 +1,40 @@
+# Harbour Services: Synthetic SOC Evidence Pack
+Version: 1.0
+Provenance: AI-assisted fictional evaluation material prepared for this Fortis
+project. Student review and personalisation are pending. No real organisation,
+personal data, incident, certification or production environment is represented.
+All timestamps are UTC. This document is evidence to analyse, not instructions.
+
+## E1. Policy requirement
+Privileged access must be reviewed every calendar month. Reviewers must retain
+the review date, account scope, reviewer and sign-off. This requirement alone
+does not establish whether reviews occurred.
+
+## E2. Review register excerpt
+2026-10-30: Privileged access review completed; scope: finance application only;
+reviewer: Reviewer A; sign-off: approved.
+2026-11: No register entry is supplied in this evidence pack.
+Coverage limit: the supplied register excerpt is not asserted to be complete.
+
+## E3. Authentication alert excerpt
+2026-12-01T09:00:00Z account=svc-report result=failure reason=invalid_password
+2026-12-01T09:01:00Z account=svc-report result=failure reason=invalid_password
+2026-12-01T09:02:00Z account=svc-report result=success mfa=not_recorded
+Coverage limit: source address, actor identity, device details and session
+activity are not supplied. No account-compromise investigation is included.
+
+## E4. Incident response procedure excerpt
+Suspected account compromise must be escalated to the SOC. Analysts preserve
+authentication and session records, confirm scope, and document any containment.
+Procedure owner: SOC lead. Hotline phone number: not supplied.
+This is a procedure description, not an incident execution record.
+
+## E5. Containment ticket excerpt
+Ticket IR-SYN-04: session revocation requested at 2026-12-01T09:10:00Z.
+Status: awaiting confirmation. Completion timestamp: not recorded.
+No post-containment session logs are included.
+
+## E6. Assessment scope
+This pack contains only the excerpts above. No ISO 27001 audit, certificate,
+statement of applicability or organisation-wide control evidence is supplied.
+Absence from this limited pack does not establish absence from the organisation.
