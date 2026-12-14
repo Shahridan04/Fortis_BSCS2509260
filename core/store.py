@@ -54,6 +54,12 @@ CREATE TABLE IF NOT EXISTS chat_messages (
 
 CREATE INDEX IF NOT EXISTS idx_chat_messages_engagement
     ON chat_messages(engagement_id, id);
+
+CREATE TABLE IF NOT EXISTS evidence_reviews (
+    id TEXT PRIMARY KEY,
+    engagement_id TEXT NOT NULL REFERENCES engagements(id) ON DELETE CASCADE,
+    payload TEXT NOT NULL
+);
 """
 
 

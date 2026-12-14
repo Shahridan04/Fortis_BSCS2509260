@@ -211,6 +211,7 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
     <button id="btn-new-eng" class="primary">+ New engagement</button>
     <button id="btn-close-eng">Close active engagement</button>
     <button id="btn-open-reports">Open reports folder</button>
+    <button id="btn-evidence" onclick="openEvidenceReview()">Evidence review &amp; handover</button>
   </footer>
 </nav>
 
@@ -314,6 +315,22 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
   </div>
 </dialog>
 
+<dialog id="dlg-evidence" style="width:min(900px,95vw);max-height:90vh;overflow:auto">
+  <h3>Evidence review &amp; handover</h3>
+  <p>Analyst assessed. Source matching checks the excerpt exists, not whether it proves the claim.</p>
+  <p id="er-error" role="status" aria-live="polite"></p>
+  <label for="er-message">Saved assistant answer</label><select id="er-message"></select>
+  <pre id="er-answer" style="white-space:pre-wrap;max-height:160px;overflow:auto;user-select:text"></pre>
+  <label for="er-claim">Claim (copy an exact passage from the answer)</label><textarea id="er-claim" maxlength="8000"></textarea>
+  <label for="er-source">Source chunk from this engagement</label><select id="er-source"></select>
+  <pre id="er-source-text" style="white-space:pre-wrap;max-height:160px;overflow:auto;user-select:text"></pre>
+  <label for="er-excerpt">Exact evidence excerpt (editable; defaults to full chunk)</label><textarea id="er-excerpt" maxlength="16000"></textarea>
+  <label for="er-status">Analyst assessment</label><select id="er-status"><option value="evidence_needed">Evidence needed</option><option value="inference">Inference</option><option value="supported">Supported — analyst assessed</option></select>
+  <label for="er-note">Reviewed conclusion / next evidence required</label><textarea id="er-note" maxlength="8000"></textarea>
+  <div class="row"><button id="er-save" onclick="saveEvidenceReview()">Save new review</button><button onclick="document.getElementById('dlg-evidence').close()">Close</button></div>
+  <h4>Saved reviews (original answers remain unchanged)</h4><div id="er-list"></div>
+  <a id="er-export-md">Download reviewed handover (Markdown)</a><br><a id="er-export-json">Download review records (JSON)</a>
+</dialog>
 <input type="file" id="file-input" multiple style="display:none">
 
 <script>
@@ -551,7 +568,10 @@ async function restoreChatHistory() {
     const turns = h.turns || [];
     restoreEmptyState();
     history = turns.map((t) => ({ role: t.role, content: t.content }));
-    for (const t of turns) addMsg(t.role, t.content);
+    for (const t of turns) {
+      const bubble = addMsg(t.role, t.content);
+      if (t.role === 'assistant') attachReviewButton(bubble, t.content);
+    }
     if (turns.length) {
       const c = $('chat');
       c.scrollTop = c.scrollHeight;
@@ -590,6 +610,109 @@ function addMsg(role, text, cls = '') {
   $('chat-inner').appendChild(wrap);
   $('chat').scrollTop = $('chat').scrollHeight;
   return wrap.querySelector('.bubble');
+}
+
+let evidenceContext = null;
+let evidenceEngagement = null;
+
+function attachReviewButton(bubble, answer) {
+  const button = document.createElement('button');
+  button.textContent = 'Review a claim';
+  button.onclick = () => openEvidenceReview(answer);
+  bubble.parentElement.appendChild(button);
+}
+
+async function openEvidenceReview(answer = null) {
+  if (!activeId) { status('Select an engagement first.', true); return; }
+  evidenceEngagement = activeId;
+  const eid = evidenceEngagement;
+  const dialog = $('dlg-evidence');
+  evidenceContext = null;
+  for (const id of ['er-message','er-source','er-answer','er-source-text','er-list']) $(id).replaceChildren();
+  for (const id of ['er-claim','er-note','er-excerpt']) $(id).value = '';
+  for (const id of ['er-export-md','er-export-json']) $(id).removeAttribute('href');
+  dialog.scrollTop = 0;
+  if (!dialog.open) dialog.showModal();
+  $('er-error').textContent = 'Loading saved answers and evidence…';
+  $('er-save').disabled = true;
+  try {
+    const data = await api('/reviews/' + encodeURIComponent(eid) + '/context');
+    if (evidenceEngagement !== eid || activeId !== eid) throw new Error('Engagement changed; reopen review.');
+    evidenceContext = data;
+    for (const m of data.messages) {
+      const option = new Option('#' + m.id + ' — ' + m.content.slice(0,90), String(m.id));
+      $('er-message').add(option);
+    }
+    if (answer !== null) {
+      const matches = data.messages.filter(m => m.content === answer);
+      $('er-message').value = matches.length === 1 ? String(matches[0].id) : '';
+    }
+    $('er-source').replaceChildren(new Option('No source attached', ''));
+    for (const s of data.sources) $('er-source').add(new Option(s.filename + ' — chunk ' + s.chunk_index, s.id));
+    const showAnswer = () => {
+      const m = data.messages.find(m => String(m.id) === $('er-message').value);
+      $('er-answer').textContent = m ? m.content : data.messages.length
+        ? 'No unique match. Select the intended saved answer by ID.' : 'No saved assistant answers. Finish a chat reply first.';
+      $('er-save').disabled = !m;
+      $('er-claim').value = '';
+    };
+    $('er-message').onchange = showAnswer;
+    $('er-source').onchange = () => {
+      const s = data.sources.find(s => s.id === $('er-source').value);
+      $('er-source-text').textContent = s ? s.text : '';
+      $('er-excerpt').value = s ? s.text : '';
+    };
+    showAnswer(); $('er-source').onchange();
+    $('er-note').value = ''; $('er-status').value = 'evidence_needed';
+    $('er-error').textContent = '';
+    $('er-export-md').href = '/reviews/' + encodeURIComponent(eid) + '/export/md';
+    $('er-export-json').href = '/reviews/' + encodeURIComponent(eid) + '/export/json';
+    await refreshEvidenceReviews();
+  } catch (e) { $('er-error').textContent = e.message; }
+}
+
+async function refreshEvidenceReviews() {
+  const eid = evidenceEngagement;
+  const data = await api('/reviews/' + encodeURIComponent(eid));
+  if (eid !== evidenceEngagement) return;
+  const list = $('er-list'); list.replaceChildren();
+  for (const r of data.reviews) {
+    const card = document.createElement('section');
+    card.className = 'evidence-review';
+    const detail = document.createElement('pre');
+    detail.style.whiteSpace = 'pre-wrap';
+    detail.textContent = 'Claim: ' + r.claim + '\nAnalyst assessment: ' + r.status
+      + '\nSource check: ' + r.source_check + ' | Original answer: ' + r.message_check
+      + (r.review_needed ? '\nREVIEW NEEDED' : '')
+      + '\nSource: ' + (r.filename ? r.filename + ' / chunk ' + r.chunk_index : 'Not attached')
+      + '\nEvidence: ' + r.excerpt + '\nAnalyst note: ' + r.note;
+    const remove = document.createElement('button'); remove.textContent = 'Delete review';
+    remove.onclick = async () => {
+      if (!confirm('Delete this analyst review? The original answer will remain.')) return;
+      try { await api('/reviews/' + encodeURIComponent(eid) + '/' + r.id, {method:'DELETE'}); await refreshEvidenceReviews(); }
+      catch(e) { $('er-error').textContent = e.message; }
+    };
+    card.append(detail, remove); list.appendChild(card);
+  }
+  if (!data.reviews.length) list.textContent = 'No reviews saved yet.';
+}
+
+async function saveEvidenceReview() {
+  if (activeId !== evidenceEngagement || !evidenceContext) { $('er-error').textContent = 'Engagement changed; reopen review.'; return; }
+  const s = evidenceContext.sources.find(s => s.id === $('er-source').value);
+  $('er-save').disabled = true;
+  try {
+    await api('/reviews/' + encodeURIComponent(evidenceEngagement), {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
+        message_id:Number($('er-message').value), claim:$('er-claim').value,
+        status:$('er-status').value, source_id:s ? s.id : '', fingerprint:s ? s.fingerprint : '',
+        excerpt:$('er-excerpt').value, note:$('er-note').value,
+      }),
+    });
+    $('er-error').textContent = 'Review saved. Source matching is not semantic verification.';
+    await refreshEvidenceReviews();
+  } catch(e) { $('er-error').textContent = e.message; }
+  finally { $('er-save').disabled = false; }
 }
 
 function status(msg, isErr = false) {
@@ -656,6 +779,7 @@ async function send() {
       }
     }
     if (bubble) { bubble.innerHTML = renderMd(acc); enhanceMermaid(bubble); }
+    if (bubble && acc) attachReviewButton(bubble, acc);
     const nearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120;
     if (nearBottom) chat.scrollTop = chat.scrollHeight;
     history.push({ role: 'user', content: text });
