@@ -2,6 +2,7 @@ from typing import List, Dict
 
 from .config import settings
 from . import vectorstore
+from .evidence import EVIDENCE_RULES, CHAT_EVIDENCE_FORMAT
 
 SYSTEM_PERSONA = """You are Fortis, a senior cybersecurity consultant AI. You help clients \
 with security work: reviewing documents, configurations, code, and logs; explaining \
@@ -37,6 +38,9 @@ weather, sports, entertainment, personal life, creative writing, general trivia)
 those, say you are Fortis and can only help with cybersecurity topics. Do not \
 over-refuse — when in doubt, treat the question as in scope for cybersecurity.
 """
+
+# Keep the complete default persona available to callers and role-contract tests.
+SYSTEM_PERSONA += "\n\n" + EVIDENCE_RULES + "\n" + CHAT_EVIDENCE_FORMAT
 
 ROLE_PRESETS: Dict[str, str] = {
     "general": "Balance breadth and depth in your analysis. Lead with the most material findings, then surface secondary observations only if they affect risk. Default to clear, consultant-style explanations that a technical audience can act on immediately.",

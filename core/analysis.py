@@ -31,6 +31,7 @@ from engine import chat
 from .reports.schema import SecurityReport
 from .token_utils import count_tokens
 from .structured import is_valid_mermaid
+from .evidence import EVIDENCE_RULES, REPORT_EVIDENCE_FORMAT
 
 logger = logging.getLogger(__name__)
 
@@ -216,6 +217,9 @@ async def _call_json(system_prompt: str, user_content: str) -> Dict:
 
 
 async def _call_json_once(system_prompt: str, user_content: str) -> Dict:
+    # Map batches do not have an executive summary; preserve their smaller schema.
+    evidence_format = "" if system_prompt == MAP_SYSTEM_PROMPT else REPORT_EVIDENCE_FORMAT
+    system_prompt += "\n\n" + EVIDENCE_RULES + "\n" + evidence_format
     raw = await chat(
         [{"role": "system", "content": system_prompt}, {"role": "user", "content": user_content}],
         temperature=0.1,

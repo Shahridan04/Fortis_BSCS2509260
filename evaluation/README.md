@@ -1,0 +1,43 @@
+# Evidence-aware analysis: first increment
+
+This increment adds shared model instructions to chat and all report analysis
+paths. It preserves the existing JSON/report schema. It is prompt engineering,
+not an automated evidence verifier, retrieval upgrade, or proof of improved accuracy.
+
+## Repeatable manual comparison
+
+1. Preserve the original replies, screenshots and DOCX; do not regenerate them
+   and label them as baseline results. The CSV observations summarise earlier
+   user-provided results, not raw outputs or newly measured results.
+2. Restart Fortis to load the changed Python code. Keep the same Qwen model,
+   context size and CPU/GPU settings as the baseline where known. Record any
+   unknown settings rather than assuming them.
+3. For each CSV case, create a fresh engagement, upload the supplied
+   `training/sample-lab-docs/large-policy-document.txt`, and send the exact prompt.
+4. Save the complete response and a screenshot. Record commit/working-tree state,
+   model filename, inference settings, date, and pass/fail rationale separately.
+5. For B03, check that policy requirements are not represented as implementation
+   evidence, missing evidence is not called noncompliance, and section 8 is not
+   wrongly described as absent. The new instructions cannot recover excerpts
+   that retrieval did not supply.
+6. Generate `/report docx`, open the file, and score content separately from
+   export success. Repeat runs before making reliability claims.
+
+## Scoring
+
+Score factual correctness, appropriate abstention, and unsupported conclusions
+separately. A correct first sentence does not validate the rest of an answer.
+For an unsupported-claim rate, manually enumerate externally checkable claims
+and retain a supporting passage or an explanation of missing support for each:
+
+`unsupported assessed claims / all assessed externally checkable claims`
+
+Use N/A when no claims can be assessed. Label recommendations and inferences;
+do not count a clearly qualified hypothesis as an observed fact. This increment
+provides manual cases, not an automated semantic scoring harness. The supplied
+workshop policy does not meet the original-dataset requirement.
+
+Offline tests check prompt propagation and existing export contracts only.
+Real model output still requires the manual comparison above. Do not report
+quality gains, compliance verification, or fulfilled CW2 enhancement categories
+based on those offline tests alone.
