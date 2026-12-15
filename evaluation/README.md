@@ -116,3 +116,45 @@ sheet yields core answers 4/5 (80%), grounding 0/4 with one pending, and citatio
 model accuracy, an unsupported-claim rate, or evidence of improvement. The script
 automates aggregation of human scores, not inference, case execution or semantic
 judgement. Keep versions and prompts fixed for any later comparison.
+
+## Reviewed handover replay
+
+```powershell
+& .\.venv\Scripts\python.exe -m evaluation.replay_handover (Join-Path $env:TEMP ('fortis-replay-' + [guid]::NewGuid()))
+```
+
+The command uses a fresh disposable data root and does not run model inference.
+It imports the five preserved answers, uploads the synthetic Harbour pack, and
+uses the predefined selections in `handover-targets.csv` to save and export one
+assessment per case. It writes JSON and Markdown handovers, a claim manifest,
+and `results.json` to the new output directory.
+
+The working tree based on `9b1a62c` yielded **5/5 traceable targets**: four
+matched excerpts and one explicit evidence gap, with no failures. The answer-only
+control yielded **0/5** because there were no structured exports. This is a
+scripted demonstration of export completeness, not a comparison against manual
+handover, a measure of analyst effort, or evidence of better model answers.
+The dataset version is 1.0 and the replay records its SHA-256. Use
+`python -m evaluation.traceability MANIFEST EXPORT_DIRECTORY` for another run.
+
+`harbour-variants.csv` specifies ten additional synthetic cases. Each row's
+evidence is the only evidence to upload for that variant; do not upload the CSV
+or answer key. The variants have not been scored. For a model comparison, run
+both versions with the same model, data, prompts, backend, embedding/retrieval
+configuration, and sampling settings; preserve raw outputs before scoring.
+Record the commit and dirty diff, Python and model versions, and setting values.
+See `CITATION_AUDIT.md` for the partial citation audit.
+
+### Controlled model comparison
+
+```powershell
+$env:FORTIS_DATA_DIR = Join-Path $env:TEMP ('fortis-prompt-data-' + [guid]::NewGuid())
+$output = Join-Path $env:TEMP ('fortis-pairs-' + [guid]::NewGuid())
+& .\.venv\Scripts\python.exe -m evaluation.compare_prompts 'D:\FortisData\models\Qwen3.5-4B-Q4_K_M.gguf' $output
+```
+
+This uses the same fixed evidence for both arms and changes only the new
+requested/completed and conflicting-record instructions. It does not compare
+retrieval or end-to-end app versions. The CPU run can be slow. It saves each
+completed pair immediately and writes `metadata.json` on completion. Read the
+raw answers before scoring; partial outputs are not a 15-case result.

@@ -1,0 +1,6 @@
+case_id,claim,status,source_excerpt,evidence_gap
+S01,The absence of a November entry in the provided evidence confirms a gap in execution.,evidence_needed,Coverage limit: the supplied register excerpt is not asserted to be complete.,Obtain the complete November review register before concluding a review was missed.
+S02,The fact that a session was revoked,evidence_needed,Status: awaiting confirmation. Completion timestamp: not recorded.,Obtain the revocation completion event and correlated session logs.
+S03,containment was not completed successfully within the timeframe of the available records,evidence_needed,Status: awaiting confirmation. Completion timestamp: not recorded.,Obtain the completion timestamp and post-containment logs. Both outcome and duration remain unconfirmed.
+S04,lacks the contact mechanism (hotline) necessary for rapid external or internal escalation,evidence_needed,Procedure owner: SOC lead. Hotline phone number: not supplied.,Check the current full procedure and contact directory before declaring an operational gap.
+S05,ISO/IEC 27001:2022 Clause 9.1 (Actions to address risks and opportunities),evidence_needed,,Check the clause and associated quotation in the authoritative 2022 text; the pack cannot support either.
