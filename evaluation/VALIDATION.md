@@ -1,5 +1,38 @@
 # Validation record
 
+## Timeline increment — 15 December 2026
+
+- Backend/domain progress commit `a18212d`: 16 focused tests passed.
+- Workspace/export progress commit `be5ec2c`: 33 timeline/review tests passed.
+- Fractional-second ordering and side-by-side conflicts: `e9cce38`.
+- Human scorecard and deterministic fixtures: `2547815`.
+- Full isolated offline suite including prompt-run interruption/metadata tests:
+  **304 passed**, two existing FastAPI startup-event deprecation warnings,
+  33.85 seconds in this environment. The earlier timeline run was 302/302.
+- Eight predefined timeline rule fixtures passed (8/8). Supplied action grouping
+  and analyst confirmation mean this is not extraction or model accuracy.
+- Chromium on disposable data with stub inference/hash-stub embeddings: saved a
+  Harbour request, reopened it, downloaded JSON, and observed no duration. Dialog
+  overflow checks passed at 320, 768 and 1200 CSS pixels. Initial page lookup of
+  an unset active engagement produced existing 404s; later loaded-engagement
+  checks had no console errors. No new JavaScript error was observed.
+- Added the synthetic start/end fixtures through upload and browser controls:
+  09:11 start and 09:13 completion yielded 120 seconds. Adding the same action's
+  09:14 completion blocked the duration and showed both source excerpts.
+- The first browser suggestion was an unrelated access-review completion. It
+  was deliberately removed from the disposable test and replaced by the correct
+  revocation candidate. This illustrates why extraction and action identity need
+  human review; suggestions must not be treated as automatic incident facts.
+- CLI smoke check: a blank paired-score template reported 30 missing answers,
+  zero assessed pairs, pending metric denominators and null rates, not failures.
+
+Still pending: scored 15-case local model comparison, real-embedding retrieval
+evaluation, authoritative citation review, manual handover pilot, first-time
+dependency installation and final real-model desktop screenshots/video. Nothing
+in these results proves that prompt changes reduced unsupported model claims.
+
+## Earlier validation (working tree before timeline)
+
 Working tree based on `9b1a62cb0fda88caa58a3a5f9238a7025dadaaec`, Windows,
 Python 3.13.2. `git ls-remote` returned this commit for `origin/main`; the
 current changes are not part of that commit.

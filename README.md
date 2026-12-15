@@ -93,6 +93,24 @@ transcript for the active engagement; uploaded documents and reports are
 kept. Asking for a report in chat ("generate a pdf report") generates the
 real file into the reports folder and replies with a download link.
 
+## Evidence review and incident timelines (student enhancement)
+
+Use **Evidence review & handover** to preserve an exact assistant claim, source
+excerpt, analyst assessment and next evidence needed. Supported and Contradicted
+are analyst judgments, not automatic truth labels. Source SHA-256 checks detect
+changed or missing indexed content.
+
+Use **Incident timeline** to review literal-line event suggestions, link them to
+the same ticket/operation, and record explicit timestamps or unknown times.
+Requests never become execution starts. Conflicting, undated, unconfirmed or
+stale records block duration calculation. Export the timeline separately or in
+the reviewed JSON/Markdown handover.
+
+See [the timeline and screenshot guide](evaluation/TIMELINE_GUIDE.md),
+[validation limits](evaluation/VALIDATION.md) and
+[human-score evaluation](evaluation/README.md). Suggestions require analyst
+review; neither matching excerpts nor calculated durations prove incident truth.
+
 ## Headless / server mode
 
 ```bash

@@ -158,3 +158,43 @@ requested/completed and conflicting-record instructions. It does not compare
 retrieval or end-to-end app versions. The CPU run can be slow. It saves each
 completed pair immediately and writes `metadata.json` on completion. Read the
 raw answers before scoring; partial outputs are not a 15-case result.
+
+## Paired human scorecard
+
+```powershell
+python -m evaluation.score_pairs template PATH_TO_NEW_SCORES.csv
+python -m evaluation.score_pairs summary PATH_TO_SCORES.csv PATH_TO_PAIRED_OUTPUTS
+```
+
+The template contains 30 pending rows (15 cases × baseline/enhanced). It refuses
+to overwrite an existing sheet. Read the saved answers and enter pass/fail for
+core_answer, grounding and uncertainty; citation_accuracy can also be `na` when
+there are no assessable citations. Use `pending` or blank for unverified scores,
+not `na`. Each assessed row requires a rationale and a saved nonempty answer.
+
+Core correctness requires every requested part to meet the answer key. Grounding
+passes only if factual conclusions are supported or appropriately qualified.
+Uncertainty passes when uncertainty is handled as required by that case; use
+`na` only if the case genuinely has no applicable uncertainty criterion. Review
+citations against authoritative editions rather than trusting a plausible name.
+Define these criteria before reading results and retain excerpts in review notes.
+
+For optional claim-level counts, enumerate checkable factual claims and enter
+both unsupported_claims and assessed_claims. The tool rejects impossible counts,
+duplicates and scores without saved answers. Report pending and N/A separately.
+Paired improvements/regressions include only cases assessed in both arms; arm
+pass rates with different denominators cannot establish improvement.
+
+Prompt runs now preserve incomplete metadata as they progress, exact system
+rules, commit/working-tree state, model hash and elapsed seconds per answer.
+Elapsed times include cold loading on first use and fixed arm order; they are
+not an unbiased performance benchmark. The comparison remains fixed-evidence
+prompt ablation, not a baseline-versus-enhanced retrieval study.
+
+## Timeline evaluation and human review
+
+`python -m evaluation.evaluate_timeline` checks eight predefined deterministic
+timeline fixtures. See [TIMELINE_GUIDE.md](TIMELINE_GUIDE.md) for the safe demo,
+screenshots, synthetic-data provenance and a proposed human handover pilot.
+These are distinct from the 15 real-model prompt cases. No script assigns
+human truth scores, verifies external citations or demonstrates analyst benefit.
