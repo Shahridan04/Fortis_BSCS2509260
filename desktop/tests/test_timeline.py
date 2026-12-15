@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from core import store, vectorstore
 from core.main import app
-from core.timeline import analyse, utc_timestamp
+from core.timeline import analyse, utc_timestamp, candidates
 
 
 def event(phase, time, **changes):
@@ -93,3 +93,26 @@ def test_unknown_time_is_preserved_and_event_can_be_deleted(timeline_case):
     assert saved['timestamp'] is None
     assert client.delete(f"/timeline/{eid}/{saved['id']}").status_code == 200
     assert client.get(f'/timeline/{eid}').json()['events'] == []
+
+
+def test_candidates_are_unconfirmed_and_ambiguous_lines_undated(timeline_case):
+    client, eid, payload = timeline_case
+    context = client.get(f'/timeline/{eid}/context').json()
+    assert context['candidates'][0]['timestamp'] == payload['timestamp']
+    assert not context['candidates'][0]['confirmed']
+    source = dict(context['sources'][0], text='Requested at 2026-12-01T09:10:00Z; completed at 2026-12-01T09:12:00Z')
+    items, truncated = candidates([source])
+    assert items[0]['phase'] == 'observation' and items[0]['timestamp'] is None
+    assert not truncated
+
+
+def test_timeline_and_combined_exports_keep_provenance(timeline_case):
+    client, eid, payload = timeline_case
+    assert client.post(f'/timeline/{eid}', json=payload).status_code == 200
+    exported = client.get(f'/timeline/{eid}/export/json').json()
+    assert exported['events'][0]['excerpt'] == payload['excerpt']
+    assert exported['actions'][0]['duration_seconds'] is None
+    assert payload['fingerprint'] in client.get(f'/timeline/{eid}/export/md').text
+    assert 'Incident timeline' in client.get(f'/reviews/{eid}/export/md').text
+    assert client.get(f'/reviews/{eid}/export/json').json()['timeline']['events'] == exported['events']
+    assert client.get(f'/timeline/{eid}/export/html').status_code == 400

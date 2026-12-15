@@ -241,6 +241,7 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
     <button id="btn-close-eng">Close active engagement</button>
     <button id="btn-open-reports">Open reports folder</button>
     <button id="btn-evidence" onclick="openEvidenceReview()">Evidence review &amp; handover</button>
+    <button id="btn-timeline" onclick="openIncidentTimeline(activeId)">Incident timeline</button>
   </footer>
 </nav>
 
@@ -385,6 +386,7 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
 </dialog>
 <input type="file" id="file-input" multiple style="display:none">
 
+<script src="/ui/timeline.js" defer></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const api = (path, opts) => fetch(path, opts).then(async r => {

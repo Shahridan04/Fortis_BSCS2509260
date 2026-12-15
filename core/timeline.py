@@ -1,10 +1,42 @@
 """Analyst-linked event ordering; source integrity is not semantic verification."""
 from collections import defaultdict
 from datetime import datetime, timezone
+import re
 
 
 DISCLAIMER = ('Analyst-linked timeline. A matching excerpt does not prove an event occurred. '
               'Durations use recorded execution starts, never request times.')
+ISO_TIME = re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})')
+
+
+def candidates(source_list):
+    """Bounded literal-line suggestions, not NLP extraction or semantic verification."""
+    result = []
+    scanned = 0
+    for source in source_list:
+        for line in source['text'].splitlines():
+            scanned += len(line)
+            if scanned > 200000:
+                return result, True
+            phases = [phase for phase in ('requested', 'started', 'completed')
+                      if re.search(r'\b' + phase + r'\b', line, re.I)]
+            times = ISO_TIME.findall(line)
+            if not phases:
+                continue
+            # Multiple verbs/times cannot safely be paired by this simple rule.
+            phase = phases[0] if len(phases) == 1 else 'observation'
+            timestamp_text = times[0] if len(times) == 1 and len(phases) == 1 else ''
+            try:
+                timestamp = utc_timestamp(timestamp_text)
+            except ValueError:
+                timestamp, timestamp_text = None, ''
+            result.append(dict(source_id=source['id'], fingerprint=source['fingerprint'],
+                               filename=source['filename'], chunk_index=source['chunk_index'],
+                               excerpt=line[:16000], phase=phase, timestamp=timestamp,
+                               timestamp_text=timestamp_text, confirmed=False))
+            if len(result) == 100:
+                return result, True
+    return result, False
 
 
 def utc_timestamp(value):

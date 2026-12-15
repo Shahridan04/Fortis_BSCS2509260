@@ -4,10 +4,11 @@ import uuid
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from .. import store
-from ..timeline import analyse, utc_timestamp
+from ..timeline import analyse, utc_timestamp, candidates
 from .reviews import require_engagement, sources
 
 router = APIRouter(prefix='/timeline', tags=['incident timeline'])
@@ -43,6 +44,44 @@ def snapshot(eid):
 def list_events(eid: str):
     require_engagement(eid)
     return snapshot(eid)
+
+
+@router.get('/{eid}/context')
+def event_context(eid: str):
+    require_engagement(eid)
+    source_list = sources(eid)
+    suggestions, truncated = candidates(source_list)
+    return {'sources': source_list, 'candidates': suggestions, 'truncated': truncated,
+            'method': 'Literal requested/started/completed lines; inspect negation, action identity and timestamp meaning.'}
+
+
+def markdown(data):
+    def literal(value):
+        return '\n'.join('    ' + line for line in str(value).replace('\r', '').split('\n'))
+    lines = ['## Incident timeline', '', data['disclaimer'], '']
+    for event in data['events']:
+        lines += [literal(f"{event['timestamp'] or 'Time unknown'} | {event['action_key']} | {event['phase']}\n"
+                          f"Confirmed: {event['confirmed']} | Source check: {event['source_check']}\n"
+                          f"Source: {event['filename']} / chunk {event['chunk_index']}\n"
+                          f"Source ID: {event['source_id']}\nSHA-256: {event['fingerprint']}\n"
+                          f"Timestamp text: {event['timestamp_text']}\nExcerpt: {event['excerpt']}\nNote: {event['note']}"), '']
+    for action in data['actions']:
+        duration = action['duration_seconds']
+        lines += [literal(f"Action: {action['action_key']}\nExecution duration (seconds): "
+                          f"{duration if duration is not None else 'Not calculable'}\n"
+                          + '\n'.join(action['warnings'])), '']
+    return '\n'.join(lines)
+
+
+@router.get('/{eid}/export/{fmt}')
+def export_timeline(eid: str, fmt: str):
+    require_engagement(eid)
+    if fmt not in ('json', 'md'):
+        raise HTTPException(400, 'Export format must be json or md')
+    data = dict(snapshot(eid), engagement_id=eid, schema_version=1)
+    return Response(json.dumps(data, indent=2) if fmt == 'json' else markdown(data),
+                    media_type='application/json' if fmt == 'json' else 'text/markdown',
+                    headers={'Content-Disposition': f'attachment; filename="incident-timeline.{fmt}"'})
 
 
 @router.post('/{eid}')

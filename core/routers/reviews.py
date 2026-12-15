@@ -136,11 +136,13 @@ def export_reviews(eid: str, fmt: str):
     if fmt not in ("json", "md"):
         raise HTTPException(400, "Export format must be json or md")
     reviews = annotated_reviews(eid)
+    from .timeline import snapshot, markdown as timeline_markdown
+    timeline_data = snapshot(eid)
     summary = {status: sum(r["status"] == status for r in reviews) for status in ASSESSMENTS}
     summary["integrity_review_needed"] = sum(r["review_needed"] for r in reviews)
     if fmt == "json":
-        content = json.dumps({"schema_version": 2, "engagement_id": eid, "disclaimer": DISCLAIMER,
-                              "summary": summary, "reviews": reviews}, indent=2, ensure_ascii=True)
+        content = json.dumps({"schema_version": 3, "engagement_id": eid, "disclaimer": DISCLAIMER,
+                              "summary": summary, "reviews": reviews, "timeline": timeline_data}, indent=2, ensure_ascii=True)
         media = "application/json"
     else:
         def safe(value):
@@ -167,7 +169,7 @@ def export_reviews(eid: str, fmt: str):
             lines += ["## Original assistant answers (unverified)", ""]
             for mid, answer in originals:
                 lines += [f"### Answer #{mid}", "", safe(answer), ""]
-        content = "\n".join(lines)
+        content = "\n".join(lines) + '\n\n' + timeline_markdown(timeline_data)
         media = "text/markdown"
     return Response(content, media_type=media,
                     headers={"Content-Disposition": f'attachment; filename="evidence-handover.{fmt}"'})

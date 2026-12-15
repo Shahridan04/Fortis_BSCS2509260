@@ -116,7 +116,7 @@ def test_contradiction_requires_source_and_export_preserves_gap(review_case):
     gap = 'Obtain the ticket completion time and post-containment logs.'
     assert client.post(f'/reviews/{eng}', json=dict(without_source, status='evidence_needed', evidence_gap=gap)).status_code == 200
     exported = client.get(f'/reviews/{eng}/export/json').json()
-    assert exported['schema_version'] == 2
+    assert exported['schema_version'] == 3
     assert exported['summary']['contradicted'] == 1
     assert exported['reviews'][1]['evidence_gap'] == gap
     md = client.get(f'/reviews/{eng}/export/md').text
