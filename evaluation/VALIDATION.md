@@ -1,5 +1,31 @@
 # Validation record
 
+## Completed paired model run and assessment — 15 December 2026
+
+Final results-package regression run: **305 passed**, two existing FastAPI
+deprecation warnings, 31.59 seconds. Eleven focused viewer/runner/scorecard tests
+also passed. All 16 copied raw JSON hashes and the score-sheet hash were verified.
+The offline viewer was served only on loopback for Chromium verification: all 15
+case sections and aggregate table matched summary.json, with zero script elements.
+The simple preview server returned a favicon 404; this is not an inference or
+application error. It was stopped after inspection.
+
+The package in `evaluation/results/paired-20261215` preserves 15 actual answer
+pairs and original metadata byte-for-byte, plus reconciled scores and per-answer
+reasons. Generation completed on local Qwen3.5-4B, eight requested GPU layers,
+4096 context and a 320-token budget. Assessment was AI-assisted and post-output,
+not independent human review. Core answers were 12/15 baseline and 10/15 enhanced:
+one improved, three regressed, eleven unchanged. Four metric judgments remain
+unassessed; see the package methodology for denominators and truncation limits.
+This replaces the earlier pending status of the fixed-evidence prompt comparison,
+not the pending live retrieval study, human pilot or first-time installation.
+
+GPU repair was local: same-version 0.3.36 CUDA wheel plus runtime DLLs, with CPU
+package backup. A separate verbose smoke test logged eight of 33 Qwen layers
+offloaded on the GTX 1650 and returned OK; Fortis's own 4096-context smoke test
+also returned OK. GPU capability returned True and the post-repair suite passed
+304 tests. These local dependency repairs are not recreated by checking out Git.
+
 ## Timeline increment — 15 December 2026
 
 - Backend/domain progress commit `a18212d`: 16 focused tests passed.

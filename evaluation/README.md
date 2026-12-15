@@ -1,5 +1,20 @@
 # Evidence-aware analysis: first increment
 
+## Latest completed study
+
+The 15-case GPU-backed fixed-evidence comparison is complete. See
+[the results and methodology](results/paired-20261215/README.md) and the offline
+[results viewer](results/paired-20261215/results.html). The reconciled AI-assisted
+assessment found core answers 12/15 versus 10/15: one improved pair, three
+regressed and eleven unchanged. It does not establish consistent improvement.
+Unassessed grounding/citation judgments remain explicit, not silently passed.
+Historical pending-run notes below describe earlier stages.
+
+Use `--gpu-layers 8` on `evaluation.compare_prompts` to request the tested partial
+offload setting for both arms; the default remains CPU-only. GPU-enabled wheels
+and compatible runtime DLLs must be installed separately. `evaluation.build_results`
+builds an escaped offline viewer from existing answers and explicit scores.
+
 This increment adds shared model instructions to chat and all report analysis
 paths. It preserves the existing JSON/report schema. It is prompt engineering,
 not an automated evidence verifier, retrieval upgrade, or proof of improved accuracy.

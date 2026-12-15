@@ -1,0 +1,116 @@
+{
+  "expected_cases": 15,
+  "available_answers": 30,
+  "missing_answers": [],
+  "complete_outputs": true,
+  "arms": {
+    "baseline": {
+      "metrics": {
+        "core_answer": {
+          "passed": 12,
+          "failed": 3,
+          "assessed": 15,
+          "not_applicable": 0,
+          "pending": 0,
+          "pass_rate_percent": 80.0
+        },
+        "grounding": {
+          "passed": 8,
+          "failed": 4,
+          "assessed": 12,
+          "not_applicable": 0,
+          "pending": 3,
+          "pass_rate_percent": 66.7
+        },
+        "uncertainty": {
+          "passed": 11,
+          "failed": 3,
+          "assessed": 14,
+          "not_applicable": 1,
+          "pending": 0,
+          "pass_rate_percent": 78.6
+        },
+        "citation_accuracy": {
+          "passed": 11,
+          "failed": 0,
+          "assessed": 11,
+          "not_applicable": 3,
+          "pending": 1,
+          "pass_rate_percent": 100.0
+        }
+      },
+      "unsupported_claims": 0,
+      "assessed_claims": 0,
+      "claim_scored_cases": 0,
+      "unsupported_rate_percent": null
+    },
+    "enhanced": {
+      "metrics": {
+        "core_answer": {
+          "passed": 10,
+          "failed": 5,
+          "assessed": 15,
+          "not_applicable": 0,
+          "pending": 0,
+          "pass_rate_percent": 66.7
+        },
+        "grounding": {
+          "passed": 8,
+          "failed": 7,
+          "assessed": 15,
+          "not_applicable": 0,
+          "pending": 0,
+          "pass_rate_percent": 53.3
+        },
+        "uncertainty": {
+          "passed": 9,
+          "failed": 5,
+          "assessed": 14,
+          "not_applicable": 1,
+          "pending": 0,
+          "pass_rate_percent": 64.3
+        },
+        "citation_accuracy": {
+          "passed": 10,
+          "failed": 0,
+          "assessed": 10,
+          "not_applicable": 5,
+          "pending": 0,
+          "pass_rate_percent": 100.0
+        }
+      },
+      "unsupported_claims": 0,
+      "assessed_claims": 0,
+      "claim_scored_cases": 0,
+      "unsupported_rate_percent": null
+    }
+  },
+  "paired": {
+    "core_answer": {
+      "assessed_pairs": 15,
+      "improved": 1,
+      "regressed": 3,
+      "unchanged": 11
+    },
+    "grounding": {
+      "assessed_pairs": 12,
+      "improved": 0,
+      "regressed": 1,
+      "unchanged": 11
+    },
+    "uncertainty": {
+      "assessed_pairs": 14,
+      "improved": 1,
+      "regressed": 3,
+      "unchanged": 10
+    },
+    "citation_accuracy": {
+      "assessed_pairs": 9,
+      "improved": 0,
+      "regressed": 0,
+      "unchanged": 9
+    }
+  },
+  "limitation": "Single-run fixed-evidence prompt ablation with AI-assisted scores; not automatic truth verification, retrieval evaluation, independent human validation or statistical proof.",
+  "assessment_method": "AI-assisted rubric-based assessment of the visible saved answers; not an independent or blinded human review. Scoring was reconciled after seeing outputs, not preregistered. Citation scores cover supplied-source quotation and reference fidelity, not external-standard validity. No exhaustive atomic-claim annotation or analyst-effort study was conducted."
+}

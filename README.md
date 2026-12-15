@@ -95,6 +95,11 @@ real file into the reports folder and replies with a download link.
 
 ## Evidence review and incident timelines (student enhancement)
 
+The [completed paired evaluation](evaluation/results/paired-20261215/README.md)
+includes raw model outputs, explicit scores and an offline results viewer. Its
+mixed results are retained: the additional prompt rules did not consistently
+improve the selected cases. This is separate from deterministic timeline testing.
+
 Use **Evidence review & handover** to preserve an exact assistant claim, source
 excerpt, analyst assessment and next evidence needed. Supported and Contradicted
 are analyst judgments, not automatic truth labels. Source SHA-256 checks detect
