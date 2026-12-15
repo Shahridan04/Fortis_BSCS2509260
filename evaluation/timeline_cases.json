@@ -1,0 +1,13 @@
+{
+  "description": "AI-assisted synthetic rule fixtures, not real incident records or model outputs. Analyst action links and confirmations are predefined.",
+  "cases": [
+    {"id":"T01-request-only","records":[["requested","2026-12-01T09:10:00Z"]],"duration_seconds":null,"conflicts":0},
+    {"id":"T02-completed-no-start","records":[["requested","2026-12-01T09:10:00Z"],["completed","2026-12-01T09:13:00Z"]],"duration_seconds":null,"conflicts":0},
+    {"id":"T03-execution","records":[["started","2026-12-01T09:11:00Z"],["completed","2026-12-01T09:13:00Z"]],"duration_seconds":120,"conflicts":0},
+    {"id":"T04-conflicting-end","records":[["started","2026-12-01T09:11:00Z"],["completed","2026-12-01T09:13:00Z"],["completed","2026-12-01T09:14:00Z"]],"duration_seconds":null,"conflicts":1},
+    {"id":"T05-unknown-end","records":[["started","2026-12-01T09:11:00Z"],["completed",null]],"duration_seconds":null,"conflicts":0},
+    {"id":"T06-reversed","records":[["started","2026-12-01T09:15:00Z"],["completed","2026-12-01T09:13:00Z"]],"duration_seconds":null,"conflicts":0},
+    {"id":"T07-duplicate-not-conflict","records":[["started","2026-12-01T09:11:00Z"],["completed","2026-12-01T09:13:00Z"],["completed","2026-12-01T09:13:00Z"]],"duration_seconds":120,"conflicts":0},
+    {"id":"T08-offset-equivalence","records":[["started","2026-12-01T10:11:00+01:00"],["completed","2026-12-01T09:13:00Z"],["completed","2026-12-01T10:13:00+01:00"]],"duration_seconds":120,"conflicts":0}
+  ]
+}

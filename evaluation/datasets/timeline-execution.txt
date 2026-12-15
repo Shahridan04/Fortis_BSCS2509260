@@ -1,0 +1,6 @@
+# AI-assisted fictional timeline demonstration, not Harbour incident evidence
+# Do not use these invented records to change the historical S01-S05 answers.
+# All three records deliberately refer to one ticket and operation.
+Ticket DEMO-IR-04/session-revocation requested at 2026-12-01T09:10:00Z.
+Ticket DEMO-IR-04/session-revocation started at 2026-12-01T09:11:00Z.
+Ticket DEMO-IR-04/session-revocation completed at 2026-12-01T09:13:00Z.

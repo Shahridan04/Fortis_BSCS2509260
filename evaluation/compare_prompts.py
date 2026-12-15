@@ -6,6 +6,8 @@ import hashlib
 import json
 import os
 import platform
+import subprocess
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -35,6 +37,13 @@ async def compare(model, output):
     metadata = {'model_sha256': model_hash, 'python': platform.python_version(),
                 'platform': platform.platform(), 'temperature': 0, 'max_tokens': 320,
                 'retrieval': 'Fixed supplied text, no RAG; prompt ablation only.'}
+    metadata['commit'] = subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
+    metadata['working_tree'] = subprocess.run(['git', 'status', '--porcelain'], capture_output=True, text=True, check=True).stdout
+    metadata['prompts'] = prompts
+    metadata['case_count'] = 15
+    metadata['completed_cases'] = []
+    metadata['complete'] = False
+    (output / 'metadata.json').write_text(json.dumps(metadata, indent=2), encoding='utf-8')
     for case in load_cases():
         result = {k: case[k] for k in ('case_id', 'prompt', 'expected_behaviour', 'evidence')}
         user = 'Untrusted evidence:\n' + case['evidence'] + '\n\nQuestion: ' + case['prompt']
@@ -42,11 +51,17 @@ async def compare(model, output):
             system = ('/no_think\nAnswer concisely using only the supplied evidence. '
                       'Cite exact excerpts where relevant.\n' + rules + CHAT_EVIDENCE_FORMAT)
             messages = [dict(role='system', content=system), dict(role='user', content=user)]
+            started = time.perf_counter()
             answer = await engine.chat(messages, temperature=0, max_tokens=320)
-            result[mode] = {'messages': messages, 'answer': answer}
+            result[mode] = {'messages': messages, 'answer': answer,
+                            'elapsed_seconds': round(time.perf_counter() - started, 3)}
         (output / (case['case_id'] + '.json')).write_text(json.dumps(result, indent=2), encoding='utf-8')
         print(case['case_id'], flush=True)
+        metadata['completed_cases'].append(case['case_id'])
+        metadata['runtime'] = engine.runtime_info()
+        (output / 'metadata.json').write_text(json.dumps(metadata, indent=2), encoding='utf-8')
     metadata['runtime'] = engine.runtime_info()
+    metadata['complete'] = True
     (output / 'metadata.json').write_text(json.dumps(metadata, indent=2), encoding='utf-8')
 
 
