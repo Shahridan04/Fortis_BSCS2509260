@@ -27,11 +27,12 @@ def test_prompt_run_preserves_metadata_and_elapsed_time(monkeypatch, tmp_path):
 
     monkeypatch.setattr(engine, 'chat', fake_chat)
     output = tmp_path / 'paired'
-    asyncio.run(compare_prompts.compare(model, output))
+    asyncio.run(compare_prompts.compare(model, output, gpu_layers=8))
     meta = json.loads((output / 'metadata.json').read_text())
     answer = json.loads((output / 'S01.json').read_text())
     assert meta['complete'] and meta['completed_cases'] == ['S01']
     assert meta['commit'] and len(meta['model_sha256']) == 64
+    assert meta['requested_gpu_layers'] == 8
     assert answer['baseline']['elapsed_seconds'] >= 0
     assert 'requested or planned' not in meta['prompts']['baseline']
     assert 'requested or planned' in meta['prompts']['enhanced']

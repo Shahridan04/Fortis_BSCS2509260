@@ -21,9 +21,9 @@ def load_cases():
         yield from csv.DictReader(stream)
 
 
-async def compare(model, output):
+async def compare(model, output, gpu_layers=0):
     os.environ.update(FORTIS_LLM_BACKEND='llama', FORTIS_MODEL_PATH=str(model),
-                      FORTIS_N_GPU_LAYERS='0', FORTIS_N_CTX='4096')
+                      FORTIS_N_GPU_LAYERS=str(gpu_layers), FORTIS_N_CTX='4096')
     import engine
     from core.evidence import EVIDENCE_RULES, CHAT_EVIDENCE_FORMAT
 
@@ -35,6 +35,7 @@ async def compare(model, output):
     prompts = {'baseline': before + "- A policy's claimed alignment" + after,
                'enhanced': EVIDENCE_RULES}
     metadata = {'model_sha256': model_hash, 'python': platform.python_version(),
+                'requested_gpu_layers': gpu_layers,
                 'platform': platform.platform(), 'temperature': 0, 'max_tokens': 320,
                 'retrieval': 'Fixed supplied text, no RAG; prompt ablation only.'}
     metadata['commit'] = subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
@@ -70,7 +71,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('model', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--gpu-layers', type=int, default=0,
+                        help='Requested GPU layers for both arms (default: CPU-only)')
     args = parser.parse_args()
     if not args.model.is_file():
         parser.error('Provide a local GGUF model file.')
-    asyncio.run(compare(args.model.resolve(), args.output))
+    if args.gpu_layers < 0:
+        parser.error('Use an explicit non-negative GPU layer count for reproducibility.')
+    asyncio.run(compare(args.model.resolve(), args.output, args.gpu_layers))
