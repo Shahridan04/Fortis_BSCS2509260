@@ -60,6 +60,11 @@ CREATE TABLE IF NOT EXISTS evidence_reviews (
     engagement_id TEXT NOT NULL REFERENCES engagements(id) ON DELETE CASCADE,
     payload TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS timeline_events (
+    id TEXT PRIMARY KEY,
+    engagement_id TEXT NOT NULL REFERENCES engagements(id) ON DELETE CASCADE,
+    payload TEXT NOT NULL
+);
 """
 
 
