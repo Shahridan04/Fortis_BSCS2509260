@@ -86,5 +86,7 @@ def analyse(events):
         actions.append({'action_key': key, 'conflicts': conflicts, 'warnings': warnings,
                         'duration_seconds': duration,
                         'completion_recorded': bool(ends)})
-    ordered = sorted(events, key=lambda r: (r['timestamp'] is None, r['timestamp'] or '', r['id']))
+    ordered = sorted(events, key=lambda r: (r['timestamp'] is None,
+                     datetime.fromisoformat(r['timestamp'].replace('Z', '+00:00')) if r['timestamp']
+                     else datetime.max.replace(tzinfo=timezone.utc), r['id']))
     return {'events': ordered, 'actions': actions, 'disclaimer': DISCLAIMER}

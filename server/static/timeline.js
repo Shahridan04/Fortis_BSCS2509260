@@ -70,6 +70,18 @@
       const block = document.createElement('pre');
       block.textContent = `${action.action_key}\nExecution duration: ${action.duration_seconds === null ? 'Not calculable' : action.duration_seconds + ' seconds'}\n${action.warnings.join('\n')}`;
       el('actions').append(block);
+      for (const conflict of action.conflicts) {
+        const pair = document.createElement('div');
+        pair.className = 'er-grid';
+        for (const id of conflict.event_ids) {
+          const record = data.events.find(item => item.id === id);
+          const evidence = document.createElement('pre');
+          evidence.className = 'evidence-review needs-check';
+          evidence.textContent = `Conflicting ${conflict.phase}: ${record.timestamp}\n${record.filename} / chunk ${record.chunk_index}\n${record.excerpt}`;
+          pair.append(evidence);
+        }
+        el('actions').append(pair);
+      }
     }
     if (!data.actions.length) el('actions').textContent = 'No saved action records.';
     el('events').replaceChildren();

@@ -44,6 +44,12 @@ def test_timestamp_requires_timezone_and_normalises_offsets():
         utc_timestamp('2026-12-01T09:00:00')
 
 
+def test_timeline_orders_fractional_seconds_chronologically():
+    early = event('observation', '2026-12-01T09:00:00Z')
+    later = event('observation', '2026-12-01T09:00:00.500000Z')
+    assert analyse([later, early])['events'] == [early, later]
+
+
 @pytest.fixture
 def timeline_case():
     with TestClient(app) as client:
@@ -116,3 +122,9 @@ def test_timeline_and_combined_exports_keep_provenance(timeline_case):
     assert 'Incident timeline' in client.get(f'/reviews/{eid}/export/md').text
     assert client.get(f'/reviews/{eid}/export/json').json()['timeline']['events'] == exported['events']
     assert client.get(f'/timeline/{eid}/export/html').status_code == 400
+
+
+def test_synthetic_timeline_rule_dataset():
+    from evaluation.evaluate_timeline import evaluate
+    result = evaluate()
+    assert result['passed'] == result['total'] == 8
