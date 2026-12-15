@@ -11,6 +11,7 @@ from .. import store, vectorstore
 
 router = APIRouter(prefix="/reviews", tags=["evidence reviews"])
 DISCLAIMER = "Analyst assessed. Source matching does not prove a claim is true."
+ASSESSMENTS = ("supported", "inference", "evidence_needed", "contradicted")
 
 
 def require_engagement(eid):
@@ -45,6 +46,7 @@ class ReviewInput(BaseModel):
     fingerprint: str = Field(default="", max_length=64)
     excerpt: str = Field(default="", max_length=16000)
     note: str = Field(min_length=1, max_length=8000)
+    evidence_gap: str = Field(default="", max_length=8000)
 
 
 @router.get("/{eid}/context")
@@ -66,6 +68,7 @@ def annotated_reviews(eid):
     result = []
     for row in rows:
         review = json.loads(row["payload"])
+        review.setdefault("evidence_gap", "")
         source = current.get(review["source_id"])
         review["source_check"] = (
             "not_attached" if not review["source_id"] else
@@ -88,7 +91,7 @@ def list_reviews(eid: str):
 @router.post("/{eid}")
 def create_review(eid: str, req: ReviewInput):
     require_engagement(eid)
-    if req.status not in ("supported", "inference", "evidence_needed"):
+    if req.status not in ASSESSMENTS:
         raise HTTPException(400, "Invalid analyst assessment")
     original = next((m for m in messages(eid) if m["id"] == req.message_id), None)
     if not original or not req.claim.strip() or req.claim not in original["content"]:
@@ -103,9 +106,10 @@ def create_review(eid: str, req: ReviewInput):
             raise HTTPException(409, "Source changed; reload the review context")
         if not req.excerpt.strip() or req.excerpt not in source["text"]:
             raise HTTPException(400, "Evidence must be an exact excerpt of the selected source")
-    elif req.status == "supported" or req.excerpt or req.fingerprint:
-        raise HTTPException(400, "Supported assessments require matching source evidence")
+    elif req.status in ("supported", "contradicted") or req.excerpt or req.fingerprint:
+        raise HTTPException(400, "Supported and contradicted assessments require matching source evidence")
     review = req.model_dump()
+    review["evidence_gap"] = req.evidence_gap.strip()
     review.update(id=uuid.uuid4().hex, engagement_id=eid, created_at=store._now(),
                   original_answer=original["content"],
                   filename=source["filename"] if source else None,
@@ -132,28 +136,38 @@ def export_reviews(eid: str, fmt: str):
     if fmt not in ("json", "md"):
         raise HTTPException(400, "Export format must be json or md")
     reviews = annotated_reviews(eid)
+    summary = {status: sum(r["status"] == status for r in reviews) for status in ASSESSMENTS}
+    summary["integrity_review_needed"] = sum(r["review_needed"] for r in reviews)
     if fmt == "json":
-        content = json.dumps({"disclaimer": DISCLAIMER, "reviews": reviews}, indent=2, ensure_ascii=True)
+        content = json.dumps({"schema_version": 2, "engagement_id": eid, "disclaimer": DISCLAIMER,
+                              "summary": summary, "reviews": reviews}, indent=2, ensure_ascii=True)
         media = "application/json"
     else:
-        # Escape all dynamic Markdown so untrusted source text cannot create links/HTML.
         def safe(value):
-            text = str(value if value is not None else "Not attached")
-            for char in "\\`*_{}[]<>()#+-.!|":
-                text = text.replace(char, "\\" + char)
-            return text
+            # Indented code blocks keep multiline source and answer content literal.
+            text = str(value if value is not None and value != "" else "Not recorded")
+            return "\n".join("    " + line for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"))
         lines = ["# Evidence-reviewed handover", "", DISCLAIMER,
-                 "Original AI answers are preserved. Review labels are human judgements.", ""]
+                 "Original AI answers are preserved. Review labels are human judgements.", "",
+                 "## Assessment summary", "",
+                 *(f"- {key.replace('_', ' ').capitalize()}: {count}" for key, count in summary.items()), ""]
+        originals = {}
         for r in reviews:
-            lines += ["## Review " + r["id"],
-                      "\n\n".join(f"{label}: {safe(r[key])}" for label, key in (
+            originals[(r["message_id"], r["original_answer"])] = None
+            lines += ["## Review " + r["id"], "",
+                      "\n\n".join(f"{label}:\n\n{safe(r[key])}" for label, key in (
                           ("Engagement ID", "engagement_id"), ("Message ID", "message_id"),
                           ("Claim", "claim"), ("Analyst assessment", "status"),
-                          ("Source", "filename"), ("Chunk", "chunk_index"),
+                          ("Source", "filename"), ("Chunk", "chunk_index"), ("Source ID", "source_id"),
+                          ("Source SHA-256", "fingerprint"), ("Evidence gap", "evidence_gap"),
                           ("Evidence", "excerpt"), ("Source check", "source_check"),
                           ("Message check", "message_check"), ("Integrity review needed", "review_needed"),
                           ("Analyst note / next action", "note"), ("Created", "created_at"))), ""]
-        content = "\n\n".join(lines)
+        if originals:
+            lines += ["## Original assistant answers (unverified)", ""]
+            for mid, answer in originals:
+                lines += [f"### Answer #{mid}", "", safe(answer), ""]
+        content = "\n".join(lines)
         media = "text/markdown"
     return Response(content, media_type=media,
                     headers={"Content-Disposition": f'attachment; filename="evidence-handover.{fmt}"'})

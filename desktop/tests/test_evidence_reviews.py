@@ -103,7 +103,23 @@ def test_supported_and_safe_markdown(review_case):
     payload.update(status='supported',note='<script>alert(1)</script> [link](https://example.com)')
     assert client.post(f'/reviews/{eng}',json=payload).status_code == 200
     md = client.get(f'/reviews/{eng}/export/md').text
-    assert '<script>' not in md
-    assert r'\[link\]' in md
+    assert '    <script>alert(1)</script> [link](https://example.com)' in md
     assert client.get(f'/reviews/{eng}/export/pdf').status_code == 400
     assert client.get('/reviews/missing/context').status_code == 404
+
+
+def test_contradiction_requires_source_and_export_preserves_gap(review_case):
+    client, eng, payload = review_case
+    without_source = dict(payload, status='contradicted', source_id='', fingerprint='', excerpt='')
+    assert client.post(f'/reviews/{eng}', json=without_source).status_code == 400
+    assert client.post(f'/reviews/{eng}', json=dict(payload, status='contradicted')).status_code == 200
+    gap = 'Obtain the ticket completion time and post-containment logs.'
+    assert client.post(f'/reviews/{eng}', json=dict(without_source, status='evidence_needed', evidence_gap=gap)).status_code == 200
+    exported = client.get(f'/reviews/{eng}/export/json').json()
+    assert exported['schema_version'] == 2
+    assert exported['summary']['contradicted'] == 1
+    assert exported['reviews'][1]['evidence_gap'] == gap
+    md = client.get(f'/reviews/{eng}/export/md').text
+    assert gap in md
+    assert md.count(f"### Answer #{payload['message_id']}") == 1
+    assert '    Containment failed. More details.' in md

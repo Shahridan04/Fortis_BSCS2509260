@@ -41,6 +41,23 @@ def _resolve() -> str:
     return "stub"
 
 
+def runtime_info() -> dict:
+    """Describe the effective inference backend without loading weights."""
+    if _resolve() != "llama":
+        return {"backend": "stub", "loaded": False}
+    from core.config import settings
+    from engine.llama_engine import _STATE, current_model_path
+    loaded = _STATE["model"] is not None
+    path = _STATE["path"] if loaded else current_model_path()
+    return {
+        "backend": "llama.cpp", "loaded": loaded,
+        "model": os.path.basename(path) if path else None,
+        "configured_context": settings.n_ctx,
+        "configured_gpu_layers": settings.n_gpu_layers,
+        "loaded_gpu_layers": _STATE["offload_level"] if loaded else None,
+    }
+
+
 async def chat(
     messages: List[Dict[str, str]],
     temperature: float = 0.2,

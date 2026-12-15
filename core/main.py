@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .frameworks import seed_all_frameworks, FRAMEWORK_NAMES
-from engine import check_model_available
+from engine import check_model_available, runtime_info
 from .store import init_db
 from .routers import upload, chat, report, engagements
 from .routers import reviews
@@ -45,5 +45,6 @@ async def health():
     return {
         "status": "ok" if not model_warning else "degraded",
         "detail": model_warning,
+        "inference": runtime_info(),
         "frameworks_loaded": FRAMEWORK_NAMES,
     }

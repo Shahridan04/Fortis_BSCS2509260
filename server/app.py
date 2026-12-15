@@ -66,6 +66,7 @@ async def model_status():
         "loaded": engine.llama_engine._STATE["model"] is not None,
         "load_error": engine.llama_engine._STATE["error"],
         "warning": warning,
+        "inference": engine.runtime_info(),
     }
 
 

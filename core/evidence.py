@@ -10,6 +10,11 @@ EVIDENCE_RULES = """Evidence handling:
   never invent quotations, sections, implementation records, or control IDs.
 - Distinguish 'not found in the provided excerpts' from 'absent from the whole
   document' and from 'not implemented'. Retrieved excerpts may be incomplete.
+- A requested or planned action is not a completed action. If completion is
+  unconfirmed, do not call it either successful or unsuccessful. Do not compute
+  duration without recorded start and end times for the same action.
+- If relevant records disagree, describe the conflict with both sources and
+  state what would resolve it. Do not silently pick one record.
 - A policy's claimed alignment with a framework does not establish compliance.
   Do not declare compliant or noncompliant solely because implementation evidence
   is unavailable. Say 'not verified from the available evidence' and identify
