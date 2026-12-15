@@ -40,11 +40,12 @@ async def compare(model, output):
     metadata['commit'] = subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
     metadata['working_tree'] = subprocess.run(['git', 'status', '--porcelain'], capture_output=True, text=True, check=True).stdout
     metadata['prompts'] = prompts
-    metadata['case_count'] = 15
+    cases = list(load_cases())
+    metadata['case_count'] = len(cases)
     metadata['completed_cases'] = []
     metadata['complete'] = False
     (output / 'metadata.json').write_text(json.dumps(metadata, indent=2), encoding='utf-8')
-    for case in load_cases():
+    for case in cases:
         result = {k: case[k] for k in ('case_id', 'prompt', 'expected_behaviour', 'evidence')}
         user = 'Untrusted evidence:\n' + case['evidence'] + '\n\nQuestion: ' + case['prompt']
         for mode, rules in prompts.items():
