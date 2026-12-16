@@ -124,6 +124,73 @@ def test_timeline_and_combined_exports_keep_provenance(timeline_case):
     assert client.get(f'/timeline/{eid}/export/html').status_code == 400
 
 
+def test_manual_tags(timeline_case):
+    client, eid, payload = timeline_case
+    url = f'/timeline/{eid}'
+    catalogue = client.get(url + '/context').json()['techniques']
+    assert catalogue['T1566']['tactic'] == 'Initial Access' and 'TA0001' not in catalogue
+    tag = dict(id='T1566', justification='Analyst assessment', reviewed=True)
+    for tags in [[tag, tag], [dict(tag, id='TA0001')], [dict(tag, justification=' ')]]:
+        assert client.post(url, json=dict(payload, tags=tags)).status_code == 400
+    event = client.post(url, json=dict(payload, tags=[tag])).json()
+    path = f"/{event['id']}/tags"
+    other = store.create_engagement('Other tags', store._now())['id']
+    assert client.post(f'/timeline/{other}' + path, json={'tags': []}).status_code == 404
+    def read():
+        return client.get(url).json()['events'][0]['tags']
+    assert read()[0]['status'] == 'reviewed'
+    assert client.post(url + path, json={'tags': []}).status_code == 200 and not read()
+    edits = {'tags': [tag, dict(tag, id='T1078', reviewed=False)]}
+    assert client.post(url + path, json=edits).json()['excerpt'] == payload['excerpt']
+    assert [t['status'] for t in read()] == ['reviewed', 'pending']
+    vectorstore._user_docs.update(ids=[payload['source_id']], documents=['Replaced'])
+    assert read()[0]['status'] == 'changed'
+    assert client.post(url + path, json=edits).status_code == 409
+    vectorstore.clear_engagement(eid)
+    assert read()[0]['status'] == 'missing'
+    assert client.post(url + path, json=edits).status_code == 409
+
+
+def test_suggestion_review_and_reports(timeline_case):
+    client, eid, payload = timeline_case
+    url = '/timeline/' + eid
+    text = 'Employee reported a phishing email.'
+    vectorstore.add_user_document_chunks(eid, 'mail.txt', [text])
+    source = next(s for s in client.get(url + '/context').json()['sources'] if s['filename'] == 'mail.txt')
+    request = dict(source_id=source['id'], fingerprint=source['fingerprint'], excerpt=text)
+    response = client.post(url + '/suggest', json=request).json()
+    assert response['suggestions'] == [dict(id='T1566', method='catalogue', evidence=text)]
+    assert not client.get(url).json()['events']
+    assert client.post(url + '/suggest', json=dict(request, excerpt='invented')).status_code == 400
+    assert client.post(url + '/suggest', json=dict(request, fingerprint='0'*64)).status_code == 409
+    tag = dict(id='T1566', method='catalogue', justification='Reported email')
+    event = dict(payload, **request, timestamp='', timestamp_text='', tags=[tag])
+    assert client.post(url, json=event).status_code == 200
+    for endpoint in [url, '/reviews/' + eid]:
+        data = client.get(endpoint + '/export/json').json()
+        data = data.get('timeline', data)
+        assert data['attack_summary']['needs_review'] == 1
+        assert data['events'][0]['tags'][0]['technique'] == 'Phishing'
+        md = client.get(endpoint + '/export/md').text
+        assert all(x in md for x in ['T1566', 'Initial Access', 'Reported email', 'pending', 'catalogue'])
+
+
+def test_semantic_review_abstains_and_falls_back(monkeypatch):
+    from core import timeline_suggestions as ts
+    entries = {'T1566': dict(id='T1566', title='Phishing', text='Email report')}
+    monkeypatch.setattr(ts.embeddings, '_BACKEND', 'sentence-transformers')
+    monkeypatch.setattr(ts, '_vectors', lambda _: [[1, 0]])
+    monkeypatch.setattr(ts.embeddings, 'embed_texts', lambda _: [[1, 0]])
+    assert ts.suggest('Employee reported suspicious email.', entries)['suggestions'][0]['method'] == 'semantic'
+    assert not ts.suggest('No phishing was observed.', entries)['suggestions']
+    monkeypatch.setattr(ts.embeddings, 'embed_texts', lambda _: [[0, 1]])
+    assert not ts.suggest('Routine meeting today.', entries)['suggestions']
+    def unavailable(_):
+        raise RuntimeError('Model not installed')
+    monkeypatch.setattr(ts, '_vectors', unavailable)
+    assert ts.suggest('Reported phishing email.', entries)['suggestions'][0]['method'] == 'catalogue'
+
+
 def test_synthetic_timeline_rule_dataset():
     from evaluation.evaluate_timeline import evaluate
     result = evaluate()

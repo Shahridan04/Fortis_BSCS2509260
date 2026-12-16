@@ -45,7 +45,20 @@
     #dlg-timeline .tl-alert{color:var(--warning,#d99532)}
     #dlg-timeline details{margin:8px 0;min-width:0}
     #dlg-timeline progress{accent-color:var(--accent2)}
-    #dlg-timeline select,#dlg-timeline input{max-width:100%}`;
+    #dlg-timeline select,#dlg-timeline input{max-width:100%}
+    #dlg-timeline [hidden]{display:none!important}
+    #dlg-timeline{max-width:calc(100vw - 16px);box-sizing:border-box;overflow-wrap:anywhere}
+    #dlg-timeline :is(input:not([type=checkbox]),select,textarea){display:block;width:100%;min-width:0;box-sizing:border-box;margin:5px 0 10px;padding:9px;border:1px solid var(--border);border-radius:6px;background:var(--bg3);color:var(--text)}
+    #dlg-timeline :is(h4,p){margin:8px 0}
+    #dlg-timeline .tl-box{margin:6px 0}
+    #dlg-timeline :is(.tl-box strong,a,.tl-tag:not(.tl-alert)){color:#96c9ff}
+    #dlg-timeline .tl-alert{color:#ffca80}
+    #dlg-timeline :is(button,summary){white-space:normal;max-width:100%;margin:3px 5px 3px 0}
+    #dlg-timeline .tl-assist{border-left:3px solid var(--accent);padding-left:12px;margin:8px 0}
+    #dlg-timeline .tl-assist pre{max-height:9em;overflow:auto}
+    #dlg-timeline #tl-tags{padding:6px 0;margin:12px 0;border-block:1px solid var(--border)}
+    #tl-summary{margin-bottom:14px}
+    @media(max-width:540px){#dlg-timeline .tl-row>*{flex-basis:100%}#tl-summary .tl-row .tl-box{flex:1 1 40%;margin:0}}`;
   document.head.append(style);
   const el = id => document.getElementById('tl-' + id);
   let engagement = null;
@@ -66,7 +79,8 @@
     return control;
   }
   const title = id => `${id} · ${context.techniques[id]?.title || 'Unavailable technique'}`;
-  function tagEditor(root, tags = []) {
+  const methods = {manual:'Manual', semantic:'Local AI match', catalogue:'Catalogue title match'};
+  function tagEditor(root, tags = [], saved = null) {
     const search = node('input'), picker = node('select'), rows = node('div');
     const fields = new Map();
     search.type = 'search';
@@ -78,7 +92,7 @@
       picker.replaceChildren(new Option(ids.length ? 'Add technique…' : 'No matching techniques', ''));
       ids.forEach(id => picker.add(new Option(title(id), id)));
     }
-    function add({id, justification = '', reviewed = false}) {
+    function add({id, justification = '', reviewed = false, method = 'manual'}) {
       const box = node('div', '', 'tl-box');
       const reason = node('textarea'), check = node('input');
       reason.required = true;
@@ -91,12 +105,45 @@
       reason.oninput = () => { check.checked = false; reason.setCustomValidity(reason.value.trim() ? '' : 'Enter a justification'); };
       const label = node('label');
       label.append(check, ' I reviewed this classification against the excerpt');
-      box.append(node('b', title(id)), node('div', context.techniques[id]?.tactic), reason, label,
+      box.append(node('b', title(id)), node('div', `${context.techniques[id]?.tactic} · ${methods[method]}`, 'er-help'), reason, label,
         button(`Remove ${id}`, () => { fields.delete(id); box.remove(); options(); search.focus(); }));
-      fields.set(id, {reason, check});
+      fields.set(id, {reason, check, method});
       rows.append(box);
     }
-    root.replaceChildren(node('h4', 'MITRE ATT&CK · Optional'), search, picker, rows);
+    const results = node('div', '', 'tl-assist');
+    results.setAttribute('aria-live', 'polite');
+    const token = generation;
+    let revision = 0;
+    const suggest = button('Suggest from excerpt', async () => {
+      const source = saved || context.sources.find(s => s.id === el('source').value);
+      const excerpt = saved ? saved.excerpt : el('excerpt').value;
+      if (!source || !excerpt.trim()) { results.textContent = 'Select a source and an exact excerpt first.'; return; }
+      const request = ++revision;
+      suggest.disabled = true;
+      results.textContent = 'Checking local catalogue…';
+      try {
+        const data = await api(endpoint() + '/suggest', {method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({source_id:saved ? saved.source_id : source.id, fingerprint:source.fingerprint, excerpt})});
+        if (token !== generation || revision !== request || !results.isConnected) return;
+        results.replaceChildren(node('p', data.message, 'er-help'));
+        const choices = data.suggestions.filter(s => !fields.has(s.id));
+        if (!choices.length) results.append(node('p', 'No new matches. You can still tag manually.'));
+        for (const item of choices) {
+          const box = node('div', '', 'tl-box');
+          box.append(node('b', title(item.id)), node('p', methods[item.method] + ' · Not reviewed', 'er-help'),
+            node('pre', item.evidence), node('p', context.techniques[item.id].text, 'er-help'),
+            button('Accept as draft', () => {
+              if (!fields.has(item.id)) add(item);
+              box.remove(); options(); fields.get(item.id).reason.focus();
+            }), button('Reject', () => { box.remove(); suggest.focus(); }));
+          results.append(box);
+        }
+      } catch (err) {
+        if (request === revision) results.textContent = err.message + ' Manual tagging remains available.';
+      } finally { if (request === revision) suggest.disabled = false; }
+    });
+    root.replaceChildren(node('h4', 'MITRE ATT&CK · Optional'), suggest,
+      node('p', 'Matches are leads, not findings. Check the excerpt and justify each tag before saving.', 'er-help'), results, search, picker, rows);
     tags.forEach(add);
     options();
     search.oninput = options;
@@ -107,8 +154,11 @@
       add({id}); search.value = ''; options(); fields.get(id).reason.focus();
     };
     return {
-      read: () => Array.from(fields, ([id, f]) => ({id, justification:f.reason.value, reviewed:f.check.checked})),
-      unreview: () => fields.forEach(f => { f.check.checked = false; })
+      read: () => Array.from(fields, ([id, f]) => ({id, method:f.method, justification:f.reason.value, reviewed:f.check.checked})),
+      unreview: () => {
+        revision++; results.replaceChildren(); suggest.disabled = false;
+        fields.forEach(f => { f.check.checked = false; });
+      }
     };
   }
   el('excerpt').oninput = () => editor?.unreview();
@@ -145,7 +195,7 @@
       const details = node('details');
       const badge = node('summary', `${title(tag.id)} · ${technique?.tactic || 'Unknown'} · ${states[tag.status]}`,
         tag.status === 'reviewed' ? 'tl-tag' : 'tl-tag tl-alert');
-      details.append(badge, node('p', technique?.text), node('pre', 'Justification: ' + tag.justification));
+      details.append(badge, node('p', methods[tag.method] || 'Manual', 'er-help'), node('p', technique?.text), node('pre', 'Justification: ' + tag.justification));
       if (technique) {
         const link = node('a', 'MITRE reference ↗');
         link.href = `https://attack.mitre.org/techniques/${encodeURIComponent(tag.id)}/`;
@@ -162,7 +212,7 @@
       edit.hidden = true;
       const form = node('form'), fields = node('div'), error = node('p');
       error.setAttribute('role', 'alert');
-      const draft = tagEditor(fields, tags);
+      const draft = tagEditor(fields, tags, event);
       const save = node('button', 'Save tags', 'primary');
       form.append(fields, error, save, button('Cancel', () => { form.remove(); edit.hidden = false; edit.focus(); }));
       edit.after(form);
