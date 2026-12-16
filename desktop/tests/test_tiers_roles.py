@@ -10,6 +10,44 @@ from unittest.mock import patch, MagicMock
 
 # ---- Catalog shape tests ----------------------------------------------------
 
+@pytest.fixture(autouse=True)
+def isolate_model_selection(monkeypatch, tmp_path):
+    from engine import model_manager
+    monkeypatch.setattr(model_manager, '_STATE_FILE', str(tmp_path / 'active_model.json'))
+
+
+def test_chat_picker_uses_catalog_role():
+    from pathlib import Path
+    page = (Path(__file__).resolve().parents[2] / 'server' / 'static' / 'index.html').read_text(encoding='utf-8')
+    assert "key: 'chat', label: 'Chat & analysis', roles: ['chat']" in page
+    assert '<span class="tag on">Selected</span>' in page
+
+
+def test_tier_status_uses_effective_selection_outside_models(temp_models_dir, tmp_path):
+    from engine.model_manager import tier_status, set_selection
+    from pathlib import Path
+    saved = Path(temp_models_dir) / 'Llama-3.2-3B-Q4_K_M.gguf'
+    saved.write_bytes(b'GGUF fixture')
+    set_selection(str(saved))
+    effective = tmp_path / 'Qwen3.5-4B-Q4_K_M.gguf'
+    effective.write_bytes(b'GGUF fixture')
+    status = tier_status(str(effective))
+    assert status['4b']['active'] is True
+    assert status['4b']['downloaded'] is True
+    assert status['3b-llama']['active'] is False
+
+
+def test_qwen_downloaded_with_alternative_filename_patterns(temp_models_dir):
+    from engine.model_manager import tier_status, set_selection
+    path = os.path.join(temp_models_dir, 'Qwen3.5-4B-Q4_K_M.gguf')
+    with open(path, 'wb') as stream:
+        stream.write(b'GGUF test fixture')
+    set_selection(path)
+    status = tier_status()
+    assert status['4b']['downloaded'] is True
+    assert status['4b']['active'] is True
+    assert status['2b']['downloaded'] is False
+
 def test_tiers_catalog_has_all_nine_ids():
     from engine.model_manager import TIERS
     expected_ids = {"0.8b", "2b", "4b", "3b-llama", "1.5b-coder", "3b-coder", "8b-llama", "7b-coder", "7b-r1"}

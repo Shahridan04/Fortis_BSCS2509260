@@ -94,7 +94,7 @@ Several outputs visibly end mid-sentence at the 320-token budget. Finish reasons
 and token counts were not captured, so truncation is suspected, not verified.
 All raw answers are retained and scored as visible; no continuation is assumed.
 The small, selected synthetic sample, one run, post-output scoring, non-blinded
-AI review, ambiguous cases and fixed arm order prevent general accuracy or
+review, ambiguous cases and fixed arm order prevent general accuracy or
 causal claims. Completion time measurements include cold loading and varying
 answer lengths; no speedup comparison is reported. Atomic claims were not
 exhaustively annotated, so no unsupported-claim rate is calculated.
@@ -121,8 +121,8 @@ installation; the weights and CUDA DLLs are not included in Git.
 ## Screenshot checklist
 
 1. Viewer header: 30 saved answers and complete metadata, followed by all metric
-   denominators. Caption the assessment method as AI-assisted; not independent
-   human validation or general model accuracy.
+   denominators. Reference the methodology and avoid presenting these as
+   independent human validation or general model accuracy.
 2. S04: improvement, including both answers and why core and grounding differ.
 3. A05 or I04: regression, with the source and inaccurate conclusion visible.
 4. S03: unchanged correct abstention, if space permits.

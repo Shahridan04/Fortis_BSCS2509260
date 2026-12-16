@@ -57,12 +57,13 @@ async def model_status():
     warning = await engine.check_model_available()
     hardware_info = engine.llama_engine.hardware_status(hw)
     hardware_info["can_cuda"] = can_use_cuda()
+    selected_path = engine.llama_engine.current_model_path()
     return {
         "hardware": hardware_info,
         "suggested_tier": suggest_tier(hw),
         "suggested_tiers": suggest_tiers(hw),
-        "tiers": model_manager.tier_status(),
-        "active_model": model_manager.current_selection(),
+        "tiers": model_manager.tier_status(selected_path),
+        "active_model": selected_path,
         "loaded": engine.llama_engine._STATE["model"] is not None,
         "load_error": engine.llama_engine._STATE["error"],
         "warning": warning,
@@ -80,7 +81,7 @@ async def model_download(tier: str):
         raise HTTPException(400, f"Unknown tier '{tier}'")
     # already downloaded? just select it
     for m in model_manager.list_local_models():
-        if f"-{tier}-" in m["name"] or f"-{tier}." in m["name"]:
+        if any(pattern in m["name"].lower() for pattern in model_manager.TIERS[tier]["match"]):
             model_manager.set_selection(m["path"])
             return {"status": "already_downloaded", "path": m["path"]}
     prog = model_manager.download_progress()

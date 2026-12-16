@@ -175,14 +175,16 @@ def list_local_models() -> list:
         return []
 
 
-def tier_status() -> dict:
+def tier_status(selected_path: Optional[str] = None) -> dict:
     """tier_id -> {label, size_gb, downloaded, active, roles, min_vram_gb, n_ctx} for the UI picker."""
     local = {m["name"].lower() for m in list_local_models()}
-    active = current_selection()
+    active = selected_path or current_selection()
     sel = active and os.path.basename(active).lower()
+    if sel and os.path.isfile(active):
+        local.add(sel)
     out = {}
     for tier_id, info in TIERS.items():
-        downloaded = any(all(m in name for m in info["match"]) for name in local)
+        downloaded = any(any(m in name for m in info["match"]) for name in local)
         active_match = False
         if sel and downloaded:
             active_match = any(m in sel for m in info["match"])

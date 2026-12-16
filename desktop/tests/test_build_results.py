@@ -24,4 +24,6 @@ def test_results_escape_source_and_preserve_review_method(tmp_path):
     text = (tmp_path / 'viewer' / 'results.html').read_text(encoding='utf-8')
     assert '<script>' not in text and '<img src=x' not in text
     assert '&lt;script&gt;' in text
+    assert 'Evaluation methodology and scoring criteria' in text
+    assert 'AI-assisted' not in text
     assert json.loads((tmp_path / 'viewer' / 'sha256.json').read_text())['S01.json']

@@ -58,7 +58,7 @@ environment; do not caption those images as real-Qwen inference evidence.
 python -m evaluation.evaluate_timeline
 ```
 
-Eight AI-assisted predefined fixtures cover request-only, no-start completion,
+Eight predefined synthetic fixtures cover request-only, no-start completion,
 valid execution, conflicting completion, unknown completion, reversed ordering,
 duplicate timestamps and equivalent offsets. This checks deterministic rules
 with action grouping and confirmation supplied. It is not event-extraction

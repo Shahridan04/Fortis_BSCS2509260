@@ -1082,7 +1082,7 @@ async function refreshModelDialog() {
   const list = $('tier-list');
   list.innerHTML = '';
   const roleGroups = [
-    { key: 'chat', label: 'Chat & analysis', roles: ['general'] },
+    { key: 'chat', label: 'Chat & analysis', roles: ['chat'] },
     { key: 'grc', label: 'GRC policy review', roles: ['grc'] },
     { key: 'code', label: 'Code review', roles: ['code'] },
     { key: 'osint', label: 'OSINT / CTI', roles: ['osint', 'cti'] },
@@ -1111,7 +1111,7 @@ async function refreshModelDialog() {
       div.innerHTML = `
         <div><div class="t-name">${esc(t.label)}
           ${isRec ? '<span class="tag rec">Recommended</span>' : ''}
-          ${t.active ? '<span class="tag on">active</span>' : ''}
+          ${t.active ? '<span class="tag on">Selected</span>' : ''}
         </div>
         <div class="t-desc">${t.downloaded ? 'downloaded ✓' : 'will download from Hugging Face'}</div></div>
         <div class="t-size">${t.size_gb} GB</div>`;
@@ -1122,7 +1122,7 @@ async function refreshModelDialog() {
   if (st.active_model) {
     const p = document.createElement('div');
     p.style.cssText = 'font-size:11px;color:var(--muted);margin-top:8px';
-    p.textContent = 'Active file: ' + st.active_model.split(/[\\\\/]/).pop();
+    p.textContent = 'Selected file: ' + st.active_model.split(/[\\\\/]/).pop();
     list.appendChild(p);
   }
 }

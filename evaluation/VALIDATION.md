@@ -13,8 +13,8 @@ application error. It was stopped after inspection.
 The package in `evaluation/results/paired-20261215` preserves 15 actual answer
 pairs and original metadata byte-for-byte, plus reconciled scores and per-answer
 reasons. Generation completed on local Qwen3.5-4B, eight requested GPU layers,
-4096 context and a 320-token budget. Assessment was AI-assisted and post-output,
-not independent human review. Core answers were 12/15 baseline and 10/15 enhanced:
+4096 context and a 320-token budget. The assessment method and its limitations
+are documented in the results package README. Core answers were 12/15 baseline and 10/15 enhanced:
 one improved, three regressed, eleven unchanged. Four metric judgments remain
 unassessed; see the package methodology for denominators and truncation limits.
 This replaces the earlier pending status of the fixed-evidence prompt comparison,

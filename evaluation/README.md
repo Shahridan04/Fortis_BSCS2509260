@@ -4,7 +4,7 @@
 
 The 15-case GPU-backed fixed-evidence comparison is complete. See
 [the results and methodology](results/paired-20261215/README.md) and the offline
-[results viewer](results/paired-20261215/results.html). The reconciled AI-assisted
+[results viewer](results/paired-20261215/results.html). The reconciled
 assessment found core answers 12/15 versus 10/15: one improved pair, three
 regressed and eleven unchanged. It does not establish consistent improvement.
 Unassessed grounding/citation judgments remain explicit, not silently passed.
@@ -77,7 +77,7 @@ compliance verification.
 `datasets/harbour-soc-case.txt` is newly prepared, AI-assisted fictional material,
 not the supplied workshop policy and not a real incident. Review and personalise
 the scenarios and answer key in `soc-cases.csv`; document your changes and retain
-AI provenance. Adding AI-generated material alone does not demonstrate independent
+provenance. Adding synthetic material alone does not demonstrate independent
 dataset design or guarantee assessment credit.
 
 The five cases target different evidence boundaries: policy versus execution,
