@@ -111,6 +111,26 @@ Requests never become execution starts. Conflicting, undated, unconfirmed or
 stale records block duration calculation. Export the timeline separately or in
 the reviewed JSON/Markdown handover.
 
+### MITRE ATT&CK timeline annotations
+
+In **Incident timeline**, select an evidence excerpt and use **MITRE ATT&CK ·
+Optional** to search by technique ID or name. For existing events, use **Add
+tags** or **Edit tags**. Justify each technique against the excerpt and mark it
+reviewed only after checking the evidence. **Suggest from excerpt** offers local
+heuristic candidates, not findings; leave ambiguous events or routine defensive
+actions untagged when they do not show adversary behaviour.
+
+Expand a saved badge to inspect its justification and MITRE reference. Changed
+or missing source evidence takes precedence over the recorded review status.
+The incident overview counts techniques and local tactic groupings and filters
+saved events by tactic, technique or review state. The chart includes unreviewed
+tags and counts each event once per tactic. Timeline JSON and Markdown exports
+include classification information.
+
+Tagging works offline with the bundled ATT&CK subset, which groups each
+technique under one tactic. These counts are not a measure of detection
+coverage, and a reviewed tag does not establish successful compromise.
+
 See [the timeline and screenshot guide](evaluation/TIMELINE_GUIDE.md),
 [validation limits](evaluation/VALIDATION.md) and
 [human-score evaluation](evaluation/README.md). Suggestions require analyst
